@@ -1,0 +1,443 @@
+{
+  "bem_vindo": "Bem-vindo",
+  "administrador": "Administrador",
+  "transportador": "Transportador",
+  "nenhum_site_selecionado": "Nenhum site selecionado",
+  "dashboard": "Dashboard",
+  "usuarios": "Usuários",
+  "sites": "Sites",
+  "locais": "Locais",
+  "transportadoras": "Transportadoras",
+  "fluxoOperacoes": "Fluxo de Operação",
+  "portaria": "Portaria",
+  "motoristas": "Motoristas",
+  "veiculos": "Veículos",
+  "tipoveiculos": "Tipos de Veículos",
+  "modeloveiculos": "Modelos de Veículos",
+  "relatario": "Relatórios",
+  "rotas": "Rotas",
+  "cadastros": "Cadastros",
+  "agendamento": "Agendamento",
+  "pedidos": "Ordens",
+  "agendar": "Agendar",
+  "agendamentos": "Agendamentos",
+  "patio": "Pátio",
+  "servicos": "Serviços",
+  "atendimento": "Atendimento",
+  "configuracoes": "Configurações",
+  "totem": "Totem",
+  "sair": "Sair",
+  "relatorioAgendamento": "Histórico Agendamentos",
+  "relatorioHistoricoAgendamento": "Agendamentos Abertos",
+  "indicadoresDiarios": "Indicadores diários",
+
+  "loading": "Carregando dados...",
+  "dashboard_title": "DASHBOARD - PROGRAMAÇÃO DE CARGA E DESCARGA - DIÁRIO",
+  "cargo": "Carga",
+  "unload": "Descarga",
+  "capacidade": "Capacidade",
+  "wait_time": "Tempo médio de espera (min)",
+  "select_site": "Selecione o site ativo",
+  "all_sites": "Todos os sites",
+  "no_site_selected": "Nenhum site selecionado",
+  "tela_usuarios": {
+    "cadastro_titulo": "Cadastro de Usuários",
+    "buscar_usuario": "Buscar usuário...",
+    "novo_usuario": "Novo Usuário",
+    "nenhum_usuario_encontrado": "Nenhum usuário encontrado com os critérios de busca \"{{search}}\"",
+    "codigo_usuario": "Código Usuário",
+    "nome_usuario": "Nome Usuário",
+    "tipo_usuario": "Tipo Usuário",
+    "transportadora": "Transportadora",
+    "situacao": "Situação",
+    "data_criacao": "Data Criação",
+    "acoes": "Ações",
+    "editar_usuario": "Editar Usuário",
+    "cadastrar_novo_usuario": "Cadastrar Novo Usuário",
+    "confirmar_exclusao_titulo": "Você tem certeza que quer deletar esse usuário?",
+    "confirmar_exclusao_texto": "Essa ação não poderá ser desfeita.",
+    "confirmar_exclusao_confirmar": "Sim, deletar usuário",
+    "confirmar_exclusao_cancelar": "Cancelar"
+  },
+  "usuario_form": {
+    "nome": "Nome",
+    "codigo": "Código",
+    "senha": "Senha",
+    "confirmacao_senha": "Confirmação da Senha",
+    "tipo": "Tipo",
+    "transportadora": "Transportadora",
+    "situacao": "Situação",
+    "cancelar": "Cancelar",
+    "salvar": "Salvar"
+  },
+
+  "tela_sites": {
+    "titulo_pagina": "Gerenciamento de Sites",
+    "buscar_site": "Buscar Site...",
+    "novo_site": "Novo Site",
+    "editar_site": "Editar Site",
+    "cadastrar_site": "Cadastrar Site",
+    "nenhum_site_encontrado": "Nenhum site encontrado com os critérios de busca \"{{texto}}\"",
+    "colunas": {
+      "codigo": "Código",
+      "nome": "Nome",
+      "endereco": "Endereço",
+      "latitude": "Latitude",
+      "longitude": "Longitude",
+      "descricao": "Descrição",
+      "acoes": "Ações"
+    },
+    "mensagens": {
+      "erro_carregar": "Erro ao carregar sites",
+      "site_cadastrado": "Site cadastrado com sucesso!",
+      "site_atualizado": "Site atualizado com sucesso!",
+      "site_deletado": "Site deletado com sucesso!",
+      "erro_deletar": "Erro ao deletar site.",
+      "erro_salvar": "Erro ao salvar site."
+    },
+    "dialogo": {
+      "confirmar_exclusao_titulo": "Deseja realmente deletar este site?",
+      "confirmar_exclusao_texto": "Essa ação não poderá ser desfeita.",
+      "confirmar_exclusao_confirmar": "Sim, deletar site",
+      "confirmar_exclusao_cancelar": "Cancelar"
+    },
+    "form": {
+      "codigo_site": "Código do Site",
+      "nome_site": "Nome do Site",
+      "descricao_site": "Descrição do Site",
+      "endereco": "Endereço",
+      "numero": "Número",
+      "bairro": "Bairro",
+      "complemento": "Complemento",
+      "longitude": "Longitude",
+      "latitude": "Latitude",
+      "upload_totem1": "Imagem Totem Inicial",
+      "upload_totem2": "Imagem Totem Identificação",
+      "arquivo_selecionado": "Arquivo selecionado",
+      "hora_inicio_operacao": "Início Operação",
+      "hora_fim_operacao": "Término Operação",
+      "hora_inicio_almoco": "Início Almoço",
+      "hora_fim_almoco": "Término Almoço",
+      "tempo_max_espera": "Taxa Máxima de Espera (minutos)",
+      "tempo_tolerancia_antes": "Tempo Agendado Antes (min)",
+      "tempo_tolerancia_depois": "Tempo Agendado Depois (min)",
+      "capacidade_agendamento": "Capacidade Total Veículo/Dia",
+      "capacidade_carga": "Capacidade De Carga Veículo/Dia",
+      "capacidade_descarga": "Capacidade De Descarga Veículo/Dia",
+      "cancelar": "Cancelar",
+      "salvar": "Salvar"
+    }
+  },
+
+  "tela_locais": {
+    "page": {
+      "titulo": "Gerenciamento de Locais",
+      "buscar_local": "Buscar Local...",
+      "nenhum_local": "Nenhum local encontrado com os critérios de busca \"{{search}}\"",
+      "novo_local": "Novo Local",
+      "editar_local": "Editar Local",
+      "adicionar_local": "Adicionar Local",
+      "confirmar_exclusao": "Deseja realmente deletar este local?",
+      "acao_irreversivel": "Essa ação não poderá ser desfeita.",
+      "sim_deletar": "Sim, deletar local",
+      "cancelar": "Cancelar",
+      "mensagens": {
+        "erro_carregar": "Erro ao carregar locais",
+        "erro_tipo_local": "Erro ao carregar tipos de local",
+        "sucesso_cadastro": "Local cadastrado com sucesso!",
+        "sucesso_atualizacao": "Local atualizado com sucesso!",
+        "sucesso_exclusao": "Local excluído com sucesso!",
+        "erro_exclusao": "Erro ao deletar local.",
+        "erro_salvar": "Erro ao salvar local."
+      },
+      "tabela": {
+        "codigo": "Código",
+        "nome": "Nome",
+        "tipo_local": "Tipo Local",
+        "latitude": "Latitude",
+        "longitude": "Longitude",
+        "qtd_max_veiculos": "Qtd. Máx. Veículos",
+        "seq_entrada": "Seq. Entrada",
+        "acoes": "Ações"
+      },
+      "tipo_local": {
+        "nome_tipo_local": "Tipo Local",
+        "tipo_carga_espera": "Tipo Carga",
+        "operacao": "Operação"
+      }
+    },
+    "form": {
+      "codigo_local": "Código do Local",
+      "nome_local": "Nome do Local",
+      "tipo": "Tipo",
+      "longitude": "Longitude",
+      "latitude": "Latitude",
+      "qtd_max_veiculo": "Qtd. Máx. de Veículos",
+      "sequencia_entrada": "Sequência de Entrada",
+      "cancelar": "Cancelar",
+      "salvar": "Salvar"
+    }
+  },
+
+  "tela_transportadora": {
+    "page": {
+      "titulo": "Cadastro de Transportadoras",
+      "buscar_transportadora": "Buscar transportadora...",
+      "nenhuma_transportadora": "Nenhuma transportadora encontrada com os critérios de busca \"{{search}}\"",
+      "nova_transportadora": "Nova Transportadora",
+      "editar_transportadora": "Editar Transportadora",
+      "cadastrar_transportadora": "Cadastrar Transportadora",
+      "confirmar_exclusao": "Deseja realmente deletar esta transportadora?",
+      "acao_irreversivel": "Essa ação não poderá ser desfeita.",
+      "sim_deletar": "Sim, deletar transportadora",
+      "cancelar": "Cancelar",
+      "atualizar": "Atualizar",
+      "salvar": "Salvar",
+      "mensagens": {
+        "erro_carregar": "Erro ao carregar transportadoras",
+        "sucesso_cadastro": "Transportadora cadastrada com sucesso!",
+        "sucesso_atualizacao": "Transportadora editada com sucesso!",
+        "sucesso_exclusao": "Transportadora excluída com sucesso!",
+        "erro_exclusao": "Erro ao deletar transportadora.",
+        "erro_salvar": "Erro ao salvar transportadora."
+      },
+      "tabela": {
+        "codigo": "Código",
+        "nome": "Nome",
+        "telefone_principal": "Telefone Principal",
+        "telefone_secundario": "Telefone Secundário",
+        "email": "E-mail",
+        "codigo_idt": "Código IDT",
+        "observacao": "Observação",
+        "data_criacao": "Data Criação",
+        "acoes": "Ações"
+      },
+      "form": {
+        "nome": "Nome",
+        "codigo": "Código",
+        "telefone_principal": "Telefone Principal",
+        "telefone_secundario": "Telefone Secundário",
+        "email": "E-mail",
+        "codigo_idt_proprietario": "Código IDT Proprietário",
+        "observacao": "Observação",
+        "mensagem_web": "Mensagem Web",
+        "cancelar": "Cancelar",
+        "atualizar": "Atualizar",
+        "salvar": "Salvar"
+      }
+    }
+  },
+
+  "tela_motorista": {
+    "titulo": "Cadastro de Motoristas",
+    "buscar_motorista": "Buscar motorista...",
+    "nenhum_motorista": "Nenhum motorista encontrado com os critérios de busca \"{{search}}\"",
+    "novo_motorista": "Novo Motorista",
+    "editar_motorista": "Editar Motorista",
+    "cadastrar_motorista": "Cadastrar Motorista",
+    "cancelar": "Cancelar",
+    "atualizar": "Atualizar",
+    "salvar": "Salvar",
+    "confirmar_exclusao_titulo": "Você tem certeza que quer deletar esse motorista?",
+    "confirmar_exclusao_texto": "Essa ação não poderá ser desfeita.",
+    "confirmar_exclusao_confirmar": "Sim, deletar motorista",
+    "confirmar_exclusao_cancelar": "Cancelar",
+    "tabela": {
+      "nome": "Nome",
+      "cpf": "CPF",
+      "transportadora": "Transportadora",
+      "telefone_principal": "Telefone Principal",
+      "telefone_secundario": "Telefone Secundário",
+      "email": "E-mail",
+      "cnh": "CNH",
+      "categoria_cnh": "Categoria CNH",
+      "validade_cnh": "Validade CNH",
+      "observacao": "Observação",
+      "acoes": "Ações"
+    },
+    "form": {
+      "nome": "Nome",
+      "cpf": "CPF",
+      "transportadora": "Transportadora",
+      "telefone_principal": "Telefone Principal",
+      "telefone_secundario": "Telefone Secundário",
+      "email": "E-mail",
+      "cnh": "Número da CNH",
+      "categoria_cnh": "Categoria CNH",
+      "validade_cnh": "Validade CNH",
+      "observacao": "Observações",
+      "ativo": "Ativo",
+      "cancelar": "Cancelar",
+      "atualizar": "Atualizar",
+      "salvar": "Salvar"
+    },
+    "filtros": {
+      "todas_transportadoras": "Todas as transportadoras"
+    },
+
+    "rota": {
+      "titulo": "Cadastro de Rotas",
+      "buscar": "Buscar rota...",
+      "novaRota": "Nova Rota",
+      "nenhumaRota": "Nenhuma rota encontrada com os critérios de busca \"{searchText}\"",
+      "tabela": {
+        "codigo": "Código",
+        "nome": "Nome",
+        "codigoTransportadora": "Código Transportadora",
+        "nomeTransportadora": "Nome Transportadora",
+        "faixasCep": "Faixas de CEP",
+        "acoes": "Ações"
+      },
+      "dialog": {
+        "adicionar": "Adicionar Rota",
+        "editar": "Editar Rota",
+        "nome": "Nome *",
+        "codigo": "Código *",
+        "transportadora": "Transportadora *",
+        "faixasCep": "Faixas de CEP",
+        "cepInicial": "CEP Inicial",
+        "cepFinal": "CEP Final",
+        "nenhumaFaixa": "Nenhuma faixa de CEP adicionada",
+        "cancelar": "Cancelar",
+        "salvar": "Salvar",
+        "atualizar": "Atualizar"
+      },
+      "acoes": {
+        "editar": "Editar",
+        "deletar": "Deletar",
+        "confirmarDeletar": "Deseja realmente deletar esta rota?",
+        "textoDeletar": "Essa ação não poderá ser desfeita.",
+        "sucessoDeletar": "Rota deletada com sucesso!",
+        "erroDeletar": "Erro ao deletar rota."
+      },
+      "erros": {
+        "carregarRotas": "Erro ao carregar rotas",
+        "salvarRota": "Erro ao salvar rota"
+      },
+      "sucesso": {
+        "rotaCadastrada": "Rota cadastrada com sucesso!",
+        "rotaEditada": "Rota editada com sucesso!"
+      }
+    }
+  },
+
+  "tela_veiculos": {
+    "titulo": "Cadastro de Veículos",
+    "buscar_veiculo": "Buscar veículos...",
+    "novo_veiculo": "Novo Veículo",
+    "editar_veiculo": "Editar Veículo",
+    "cadastrar_veiculo": "Cadastrar Veículo",
+    "cancelar": "Cancelar",
+    "atualizar": "Atualizar",
+    "salvar": "Salvar",
+    "confirmar_exclusao_titulo": "Você tem certeza que quer deletar esse veículo?",
+    "confirmar_exclusao_texto": "Essa ação não poderá ser desfeita.",
+    "confirmar_exclusao_confirmar": "Sim, deletar veículo",
+    "confirmar_exclusao_cancelar": "Cancelar",
+    "tabela": {
+      "placa": "Placa",
+      "estado": "Estado",
+      "tipo_veiculo": "Tipo",
+      "modelo_veiculo": "Modelo",
+      "ano_fabricacao": "Ano Fabricação",
+      "peso_tara": "Peso Tara (Kg)",
+      "cor": "Cor",
+      "transportadora": "Transportadora",
+      "situacao_veiculo": "Situação",
+      "acoes": "Ações"
+    },
+    "form": {
+      "placa": "Placa",
+      "estado": "Estado",
+      "tipo_veiculo": "Tipo do Veículo",
+      "modelo_veiculo": "Modelo do Veículo",
+      "ano_fabricacao": "Ano Fabricação",
+      "ano_modelo": "Ano Modelo",
+      "peso_tara": "Peso Tara (Kg)",
+      "cor": "Cor",
+      "transportadora": "Transportadora",
+      "situacao_veiculo": "Situação do Veículo",
+      "ativo": "Ativo",
+      "cancelar": "Cancelar",
+      "atualizar": "Atualizar",
+      "salvar": "Salvar",
+      "cadastrar_modelo": "Cadastrar Modelo",
+      "cadastrar_tipo": "Cadastrar Tipo"
+    },
+    "filtros": {
+      "todas_transportadoras": "Todas as transportadoras"
+    }
+  },
+
+  "tela_rota": {
+    "titulo": "Cadastro de Rotas",
+    "buscar": "Buscar rota...",
+    "novaRota": "Nova Rota",
+    "tabela": {
+      "codigo": "Código",
+      "nome": "Nome",
+      "codigoTransportadora": "Código Transportadora",
+      "nomeTransportadora": "Nome Transportadora",
+      "faixasCep": "Faixas de CEP",
+      "acoes": "Ações"
+    }
+  },
+
+  "tela_config": {
+    "tipo_veiculo": {
+      "confirmar_exclusao_titulo": "Você tem certeza que quer deletar esse tipo de veículo?",
+      "confirmar_exclusao_texto": "Essa ação não poderá ser desfeita.",
+      "confirmar_exclusao_confirmar": "Sim, deletar tipo de veículo",
+      "confirmar_exclusao_cancelar": "Cancelar"
+    },
+    "modelo_veiculo": {
+      "confirmar_exclusao_titulo": "Você tem certeza que quer deletar esse modelo de veículo?",
+      "confirmar_exclusao_texto": "Essa ação não poderá ser desfeita.",
+      "confirmar_exclusao_confirmar": "Sim, deletar modelo de veículo",
+      "confirmar_exclusao_cancelar": "Cancelar"
+    }
+  },
+
+  "tela_tipo_veiculo": {
+    "titulo": "Tipos de Veículos",
+    "adicionar": "Adicionar tipo"
+  },
+
+  "tela_modelo_veiculo": {
+    "titulo": "Modelos de Veículo",
+    "adicionar": "Adicionar Modelo",
+    "nenhum_modelo": "Nenhum modelo cadastrado nesse tipo",
+    "selecioneTipo": "Selecione um Tipo de Veículo",
+    "confirmar_exclusao_titulo": "Você tem certeza que quer deletar esse modelo de veículo?",
+    "confirmar_exclusao_texto": "Essa ação não poderá ser desfeita.",
+    "confirmar_exclusao_confirmar": "Sim, deletar modelo de veículo",
+    "confirmar_exclusao_cancelar": "Cancelar",
+    "acoes": {
+      "cancelar": "Cancelar",
+      "salvar": "Salvar"
+    },
+    "form": {
+      "tipoVeiculo": "Tipo de Veículo",
+      "nomeModelo": "Nome do Modelo",
+      "peso": "Peso Máximo (Kg)",
+      "quantidadeOrdem": "Quantidade de Ordem",
+      "volumeMaximo": "Volume Máximo",
+      "valorMaximo": "Valor Máximo R$",
+      "novo": "Novo Modelo",
+      "editar": "Editar"
+    }
+  },
+
+  "tela_fluxo": {
+    "titulo_pagina": "Fluxo de Operação",
+    "novo_fluxo": "Novo Fluxo",
+    "editar_fluxo": "Editar Fluxo",
+    "cadastrar_site": "Cadastrar Fluxo",
+    "dialogo": {
+      "confirmar_exclusao_titulo": "Deseja realmente deletar este fluxo?",
+      "confirmar_exclusao_texto": "Essa ação não poderá ser desfeita.",
+      "confirmar_exclusao_confirmar": "Sim, deletar fluxo",
+      "confirmar_exclusao_cancelar": "Cancelar"
+    }
+  }
+}

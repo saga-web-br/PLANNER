@@ -1,0 +1,6 @@
+@SagaPlanner_API_HostAddress = http://localhost:5166
+
+GET {{SagaPlanner_API_HostAddress}}/motorista/
+Accept: application/json
+
+###

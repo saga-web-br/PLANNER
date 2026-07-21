@@ -1,0 +1,199 @@
+.navbar-container {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  background-color: #282c34;
+  color: white;
+  height: 100vh;
+  transition: width 0.3s ease;
+  overflow-y: auto; /* ✅ habilita o scroll */
+  overflow-x: hidden; /* evita scroll lateral */
+  
+}
+
+/* Largura do menu aberto ou fechado */
+.aberto {
+  width: 220px;
+}
+
+.fechado {
+  width: 65px;
+}
+
+/* Esconde o texto dos itens quando a navbar estiver fechada */
+.fechado .text {
+  display: none;
+}
+
+/* Centraliza os ícones quando estiver fechado */
+.fechado .menu li {
+  justify-content: center;
+}
+
+
+/* Botão para expandir/retrair */
+.toggle-button {
+  background: none;
+  border: none;
+  color: white;
+  padding: 10px;
+  font-size: 20px;
+  cursor: pointer;
+  align-self: flex-end;
+}
+
+/* Cabeçalho do menu (Nestlé, site, bem-vindo) */
+.navbar-header {
+  padding: 16px;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.navbar-header .title {
+  margin: 0;
+  font-size: 20px;
+  color: white;
+}
+
+.navbar-header .subtitle {
+  margin: 4px 0;
+  font-size: 16px;
+  color: #bbb;
+}
+
+.welcome {
+  display: flex;
+  align-items: center;
+  font-size: 12px;
+  color: white;
+  margin-top: 8px;
+}
+
+.icon-user {
+  margin-right: 6px;
+  font-size: 16px;
+}
+
+/* Separador */
+.navbar-header hr {
+  border: none;
+  border-top: 1px solid #444;
+  margin-top: 12px;
+}
+
+.menu {
+  list-style: none;
+  padding: 16px;
+  margin: 0;
+}
+
+.menu li {
+  display: flex;
+  align-items: center;
+  padding: 10px 0;
+  white-space: nowrap;
+}
+
+.menu li span + span {
+  margin-left: 8px;
+}
+
+.icon {
+  margin-right: 10px;
+  font-size: 24px;
+}
+
+.menu li.ativo {
+  background-color: #444;
+  border-radius: 8px;
+  padding-left: 12px;
+}
+
+.submenu {
+  list-style: none;
+  padding-left: 1.5rem;
+  transition: all 0.3s ease;
+}
+
+.submenu-header {
+  display: flex;
+  align-items: center;
+  cursor: pointer;
+}
+
+.submenu .text {
+  font-size: 5rem;
+}
+
+.submenu li {
+  padding: 5px 0;
+}
+
+li.ativo {
+  background-color: #ddd;
+  border-radius: 4px;
+}
+
+.submenu-header {
+  display: flex;
+  align-items: center;
+  cursor: pointer;
+  padding: 10px 0;
+}
+
+.submenu {
+  list-style: none;
+  padding-left: 1.5rem;
+  transition: max-height 0.3s ease;
+}
+
+.submenu li {
+  padding: 5px 0;
+  white-space: nowrap;
+}
+
+.submenu li:hover {
+  background-color: #3b3f4a;
+  border-radius: 6px;
+  padding-left: 5px;
+}
+
+.submenu .text {
+  font-size: 0.95rem;
+  color: #eee;
+}
+
+.navbar-scrollable {
+  overflow-y: scroll; /* mantém a rolagem */
+  scrollbar-width: none; /* Firefox */
+  -ms-overflow-style: none;  /* IE 10+ */
+}
+
+.navbar-scrollable::-webkit-scrollbar {
+  display: none; /* Chrome, Safari, Edge */
+}
+
+.fechado .submenu.popup {
+  position: absolute;
+  left: 65px;
+  background-color: #282c34;
+  padding: 8px 12px;
+  border-radius: 8px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.5);
+  z-index: 1000;
+  width: 160px;
+}
+
+.fechado .submenu.popup .text {
+  display: inline !important;
+}
+
+.fechado .submenu.popup li {
+  display: block;
+  padding: 8px 10px;
+}
+
+.fechado .submenu.popup li:hover {
+  background-color: #3b3f4a;
+  border-radius: 4px;
+}

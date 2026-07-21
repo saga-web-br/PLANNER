@@ -1,0 +1,431 @@
+{
+  "bem_vindo": "Welcome",
+  "administrador": "Administrator",
+  "transportador": "Carrier",
+  "nenhum_site_selecionado": "No site selected",
+  "dashboard": "Dashboard",
+  "usuarios": "Users",
+  "sites": "Sites",
+  "locais": "Locations",
+  "transportadoras": "Carriers",
+  "motoristas": "Drivers",
+  "portaria": "Concierge",
+  "fluxoOperacoes": "Operation Flow",
+  "veiculos": "Vehicles",
+  "rotas": "Routes",
+  "relatario": "Reports",
+  "cadastros": "Registers",
+  "agendamento": "Scheduling",
+  "pedidos": "Orders",
+  "agendar": "Schedule",
+  "agendamentos": "Schedules",
+  "patio": "Yard",
+  "servicos": "Services",
+  "atendimento": "Service Desk",
+  "configuracoes": "Settings",
+  "totem": "Kiosk",
+  "sair": "Logout",
+  "relatorioAgendamento": "Appointment History",
+  "relatorioHistoricoAgendamento": "Open Appointments",
+  "indicadoresDiarios": "Daily indicators",
+
+  "loading": "Loading data...",
+  "dashboard_title": "DASHBOARD - OVERVIEW OF SITES - DAILY",
+  "cargo": "Load",
+  "unload": "Unload",
+  "capacidade": "Capacity",
+  "wait_time": "Average Waiting Time (min)",
+  "select_site": "Select Active Site",
+  "all_sites": "All Sites",
+  "no_site_selected": "No site selected",
+
+  "tela_usuarios": {
+    "cadastro_titulo": "User Registration",
+    "buscar_usuario": "Search user...",
+    "novo_usuario": "New User",
+    "nenhum_usuario_encontrado": "No user found with the search criteria \"{{search}}\"",
+    "codigo_usuario": "User Code",
+    "nome_usuario": "User Name",
+    "tipo_usuario": "User Type",
+    "transportadora": "Carrier",
+    "situacao": "Status",
+    "data_criacao": "Creation Date",
+    "acoes": "Actions",
+    "editar_usuario": "Edit User",
+    "cadastrar_novo_usuario": "Register New User",
+    "confirmar_exclusao_titulo": "Are you sure you want to delete this user?",
+    "confirmar_exclusao_texto": "This action cannot be undone.",
+    "confirmar_exclusao_confirmar": "Yes, delete user",
+    "confirmar_exclusao_cancelar": "Cancel"
+  },
+  "usuario_form": {
+    "nome": "Name",
+    "codigo": "Code",
+    "senha": "Password",
+    "confirmacao_senha": "Confirm Password",
+    "tipo": "Type",
+    "transportadora": "Carrier",
+    "situacao": "Status",
+    "cancelar": "Cancel",
+    "salvar": "Save"
+  },
+
+  "tela_sites": {
+    "titulo_pagina": "Site Management",
+    "buscar_site": "Search Site...",
+    "novo_site": "New Site",
+    "editar_site": "Edit Site",
+    "cadastrar_site": "Register Site",
+    "nenhum_site_encontrado": "No site found with the search criteria \"{{texto}}\"",
+    "colunas": {
+      "codigo": "Code",
+      "nome": "Name",
+      "endereco": "Address",
+      "latitude": "Latitude",
+      "longitude": "Longitude",
+      "descricao": "Description",
+      "acoes": "Actions"
+    },
+    "mensagens": {
+      "erro_carregar": "Error loading sites",
+      "site_cadastrado": "Site successfully registered!",
+      "site_atualizado": "Site successfully updated!",
+      "site_deletado": "Site successfully deleted!",
+      "erro_deletar": "Error deleting site.",
+      "erro_salvar": "Error saving site."
+    },
+    "dialogo": {
+      "confirmar_exclusao_titulo": "Are you sure you want to delete this site?",
+      "confirmar_exclusao_texto": "This action cannot be undone.",
+      "confirmar_exclusao_confirmar": "Yes, delete site",
+      "confirmar_exclusao_cancelar": "Cancel"
+    },
+    "form": {
+      "codigo_site": "Site Code",
+      "nome_site": "Site Name",
+      "descricao_site": "Site Description",
+      "endereco": "Address",
+      "numero": "Number",
+      "bairro": "District",
+      "complemento": "Complement",
+      "longitude": "Longitude",
+      "latitude": "Latitude",
+      "upload_totem1": "Upload Totem Image First",
+      "upload_totem2": "Upload Totem Image Second",
+      "arquivo_selecionado": "Selected file",
+      "hora_inicio_operacao": "Start Operation",
+      "hora_fim_operacao": "End Operation",
+      "hora_inicio_almoco": "Lunch Start",
+      "hora_fim_almoco": "Lunch End",
+      "tempo_max_espera": "Maximum Wait Time (minutes)",
+      "tempo_tolerancia_antes": "Tolerance Before (min)",
+      "tempo_tolerancia_depois": "Tolerance After (min)",
+      "cancelar": "Cancel",
+      "salvar": "Save"
+    }
+  },
+
+  "tela_locais": {
+    "page": {
+      "titulo": "Location Management",
+      "buscar_local": "Search Location...",
+      "nenhum_local": "No locations found with the search criteria \"{{search}}\"",
+      "novo_local": "New Location",
+      "editar_local": "Edit Location",
+      "adicionar_local": "Add Location",
+      "confirmar_exclusao": "Do you really want to delete this location?",
+      "acao_irreversivel": "This action cannot be undone.",
+      "sim_deletar": "Yes, delete location",
+      "cancelar": "Cancel",
+      "tabela": {
+        "codigo": "Code",
+        "nome": "Name",
+        "tipo_local": "Location Type",
+        "latitude": "Latitude",
+        "longitude": "Longitude",
+        "qtd_max_veiculos": "Max. Vehicles",
+        "seq_entrada": "Entry Seq.",
+        "acoes": "Actions"
+      },
+      "form": {
+        "codigo_local": "Location Code",
+        "nome_local": "Location Name",
+        "tipo": "Type",
+        "longitude": "Longitude",
+        "latitude": "Latitude",
+        "quantidade_max_veiculo": "Max. Vehicles",
+        "sequencia_entrada": "Entry Sequence",
+        "botoes": {
+          "cancelar": "Cancel",
+          "salvar": "Save"
+        }
+      }
+    },
+    "form": {
+      "codigo_local": "Location Code",
+      "nome_local": "Location Name",
+      "tipo": "Type",
+      "longitude": "Longitude",
+      "latitude": "Latitude",
+      "qtd_max_veiculo": "Max Vehicles",
+      "sequencia_entrada": "Entry Sequence",
+      "cancelar": "Cancel",
+      "salvar": "Save"
+    }
+  },
+
+  "tela_transportadora": {
+    "page": {
+      "titulo": "Carrier Management",
+      "buscar_transportadora": "Search carrier...",
+      "nenhuma_transportadora": "No carriers found with the search criteria \"{{search}}\"",
+      "nova_transportadora": "New Carrier",
+      "editar_transportadora": "Edit Carrier",
+      "cadastrar_transportadora": "Register Carrier",
+      "confirmar_exclusao": "Do you really want to delete this carrier?",
+      "acao_irreversivel": "This action cannot be undone.",
+      "sim_deletar": "Yes, delete carrier",
+      "cancelar": "Cancel",
+      "atualizar": "Update",
+      "salvar": "Save",
+      "mensagens": {
+        "erro_carregar": "Error loading carriers",
+        "sucesso_cadastro": "Carrier successfully registered!",
+        "sucesso_atualizacao": "Carrier successfully updated!",
+        "sucesso_exclusao": "Carrier successfully deleted!",
+        "erro_exclusao": "Error deleting carrier.",
+        "erro_salvar": "Error saving carrier."
+      },
+      "tabela": {
+        "codigo": "Code",
+        "nome": "Name",
+        "telefone_principal": "Main Phone",
+        "telefone_secundario": "Secondary Phone",
+        "email": "Email",
+        "codigo_idt": "IDT Code",
+        "observacao": "Observation",
+        "data_criacao": "Creation Date",
+        "acoes": "Actions"
+      },
+      "form": {
+        "nome": "Name",
+        "codigo": "Code",
+        "telefone_principal": "Main Phone",
+        "telefone_secundario": "Secondary Phone",
+        "email": "Email",
+        "codigo_idt_proprietario": "Owner IDT Code",
+        "observacao": "Observation",
+        "mensagem_web": "Web Message",
+        "cancelar": "Cancel",
+        "atualizar": "Update",
+        "salvar": "Save"
+      }
+    }
+  },
+
+  "tela_motorista": {
+    "titulo": "Driver Registration",
+    "buscar_motorista": "Search driver...",
+    "nenhum_motorista": "No driver found with the search criteria \"{{search}}\"",
+    "novo_motorista": "New Driver",
+    "editar_motorista": "Edit Driver",
+    "cadastrar_motorista": "Register Driver",
+    "confirmar_exclusao_titulo": "Do you really want to delete this driver?",
+    "confirmar_exclusao_texto": "This action cannot be undone.",
+    "confirmar_exclusao_confirmar": "Yes, delete driver",
+    "confirmar_exclusao_cancelar": "Cancel",
+    "atualizar": "Update",
+    "salvar": "Save",
+    "tabela": {
+      "nome": "Name",
+      "cpf": "CPF",
+      "transportadora": "Carrier",
+      "telefone_principal": "Main Phone",
+      "telefone_secundario": "Secondary Phone",
+      "email": "Email",
+      "cnh": "Driver's License",
+      "categoria_cnh": "License Category",
+      "validade_cnh": "License Expiration",
+      "observacao": "Note",
+      "acoes": "Actions"
+    },
+    "form": {
+      "nome": "Name",
+      "cpf": "CPF",
+      "transportadora": "Carrier",
+      "telefone_principal": "Main Phone",
+      "telefone_secundario": "Secondary Phone",
+      "email": "Email",
+      "cnh": "Driver's License Number",
+      "categoria_cnh": "License Category",
+      "validade_cnh": "License Expiration",
+      "observacao": "Notes",
+      "ativo": "Active",
+      "cancelar": "Cancel",
+      "atualizar": "Update",
+      "salvar": "Save"
+    },
+    "filtros": {
+      "todas_transportadoras": "All carriers"
+    }
+  },
+
+  "rota": {
+    "titulo": "Route Registration",
+    "buscar": "Search route...",
+    "novaRota": "New Route",
+    "nenhumaRota": "No route found matching the search criteria \"{searchText}\"",
+    "tabela": {
+      "codigo": "Code",
+      "nome": "Name",
+      "codigoTransportadora": "Carrier Code",
+      "nomeTransportadora": "Carrier Name",
+      "faixasCep": "ZIP Code Ranges",
+      "acoes": "Actions"
+    },
+    "dialog": {
+      "adicionar": "Add Route",
+      "editar": "Edit Route",
+      "nome": "Name *",
+      "codigo": "Code *",
+      "transportadora": "Carrier *",
+      "faixasCep": "ZIP Code Ranges",
+      "cepInicial": "Start ZIP",
+      "cepFinal": "End ZIP",
+      "nenhumaFaixa": "No ZIP code range added",
+      "cancelar": "Cancel",
+      "salvar": "Save",
+      "atualizar": "Update"
+    },
+    "acoes": {
+      "editar": "Edit",
+      "deletar": "Delete",
+      "confirmarDeletar": "Do you really want to delete this route?",
+      "textoDeletar": "This action cannot be undone.",
+      "sucessoDeletar": "Route deleted successfully!",
+      "erroDeletar": "Error deleting route."
+    },
+    "erros": {
+      "carregarRotas": "Error loading routes",
+      "salvarRota": "Error saving route"
+    },
+    "sucesso": {
+      "rotaCadastrada": "Route registered successfully!",
+      "rotaEditada": "Route updated successfully!"
+    }
+  },
+
+  "tela_veiculos": {
+    "titulo": "Vehicle Registration",
+    "buscar_veiculo": "Search vehicles...",
+    "novo_veiculo": "New Vehicle",
+    "editar_veiculo": "Edit Vehicle",
+    "cadastrar_veiculo": "Register Vehicle",
+    "cancelar": "Cancel",
+    "atualizar": "Update",
+    "salvar": "Save",
+    "confirmar_exclusao_titulo": "Are you sure you want to delete this vehicle?",
+    "confirmar_exclusao_texto": "This action cannot be undone.",
+    "confirmar_exclusao_confirmar": "Yes, delete vehicle",
+    "confirmar_exclusao_cancelar": "Cancel",
+    "tabela": {
+      "placa": "License Plate",
+      "estado": "State",
+      "tipo_veiculo": "Type",
+      "modelo_veiculo": "Model",
+      "ano_fabricacao": "Manufacturing Year",
+      "peso_tara": "Tare Weight (Kg)",
+      "cor": "Color",
+      "transportadora": "Carrier",
+      "situacao_veiculo": "Status",
+      "acoes": "Actions"
+    },
+    "form": {
+      "placa": "License Plate",
+      "estado": "State",
+      "tipo_veiculo": "Vehicle Type",
+      "modelo_veiculo": "Vehicle Model",
+      "ano_fabricacao": "Manufacturing Year",
+      "ano_modelo": "Model Year",
+      "peso_tara": "Tare Weight (Kg)",
+      "cor": "Color",
+      "transportadora": "Carrier",
+      "situacao_veiculo": "Vehicle Status",
+      "ativo": "Active",
+      "cancelar": "Cancel",
+      "atualizar": "Update",
+      "salvar": "Save",
+      "cadastrar_modelo": "Register Model",
+      "cadastrar_tipo": "Register Type"
+    },
+    "filtros": {
+      "todas_transportadoras": "All carriers"
+    }
+  },
+
+  "tela_rota": {
+    "titulo": "Route Registration",
+    "buscar": "Search route...",
+    "novaRota": "New Route",
+    "tabela": {
+      "codigo": "Code",
+      "nome": "Name",
+      "codigoTransportadora": "Carrier Code",
+      "nomeTransportadora": "Carrier Name",
+      "faixasCep": "ZIP Code Ranges",
+      "acoes": "Actions"
+    }
+  },
+
+  "tela_config": {
+    "tipo_veiculo": {
+      "confirmar_exclusao_titulo": "Do you really want to delete this type vehicle?",
+      "confirmar_exclusao_texto": "This action cannot be undone.",
+      "confirmar_exclusao_confirmar": "Yes, delete this type vehicle",
+      "confirmar_exclusao_cancelar": "Cancel"
+    }
+  },
+
+  "tela_tipo_veiculo": {
+    "titulo": "Vehicle Types",
+    "adicionar": "Add Type"
+  },
+
+  "tela_modelo_veiculo": {
+    "titulo": "Vehicle Models",
+    "adicionar": "Add Model",
+    "nenhum_modelo": "Nothing model is in this type",
+    "selecioneTipo": "Select a Vehicle Type",
+    "confirmar_exclusao_titulo": "Do you really want to delete this type vehicle model?",
+    "confirmar_exclusao_texto": "This action cannot be undone.",
+    "confirmar_exclusao_confirmar": "Yes, delete this vehicle model",
+    "confirmar_exclusao_cancelar": "Cancel",
+    "acoes": {
+      "cancelar": "Cancel",
+      "salvar": "Save"
+    },
+    "form": {
+      "tipoVeiculo": "Vehicle Type",
+      "nomeModelo": "Model Name",
+      "peso": "Maximum Weight (Kg)",
+      "quantidadeOrdem": "Order Quantity",
+      "volumeMaximo": "Maximum Volume",
+      "valorMaximo": "Maximum Value $",
+      "novo": "New Model",
+      "editar": "Edit"
+    }
+  },
+
+  "tela_fluxo": {
+    "titulo_pagina": "Operation Flow",
+    "novo_fluxo": "New Flow",
+    "editar_fluxo": "Edit Flow",
+    "cadastrar_site": "Register Flow",
+    "dialogo": {
+      "confirmar_exclusao_titulo": "Do you really want to delete this flow?",
+      "confirmar_exclusao_texto": "This action cannot be undone.",
+      "confirmar_exclusao_confirmar": "Yes, delete flow",
+      "confirmar_exclusao_cancelar": "Cancel"
+    }
+  }
+}

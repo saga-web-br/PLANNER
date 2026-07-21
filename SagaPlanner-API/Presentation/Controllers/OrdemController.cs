@@ -1,0 +1,83 @@
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
+using SagaPlanner_API.Application.DTOs.Ordem.Requests;
+using SagaPlanner_API.Application.DTOs.Ordem.Responses;
+using SagaPlanner_API.Application.DTOs.Ordem.Shared;
+using SagaPlanner_API.Application.Services;
+
+namespace SagaPlanner_API.Presentation.Controllers
+{
+    [Route("api/[controller]")]
+    [ApiController]
+    [Authorize]
+    public class OrdemController : ControllerBase
+    {
+        private readonly OrdemService _ordemService;
+
+        public OrdemController(OrdemService ordemService)
+        {
+            _ordemService = ordemService;
+        }
+
+        // GET
+        [HttpGet]
+        public async Task<ActionResult<IEnumerable<OrdemResponseDTO>>> GetOrdens([FromQuery] long idcSite, [FromQuery] FiltroOrdemDTO filtro)
+        {
+            var ordens = await _ordemService.ObterOrdens(idcSite, filtro);
+            return Ok(ordens);
+        }
+
+        [HttpGet("{idc}")]
+        public async Task<ActionResult<OrdemResponseDTO>> GetOrdem(long idc)
+        {
+            var ordem = await _ordemService.ObterOrdemPorId(idc);
+            return Ok(ordem);
+        }
+
+        // POST
+        [HttpPost]
+        public async Task<ActionResult<OrdemResponseDTO>> PostOrdem(OrdemCreateDTO ordemDto)
+        {
+            if (!ModelState.IsValid)
+            {
+                return BadRequest(ModelState);
+            }
+
+            var ordemCriada = await _ordemService.CriarOrdem(ordemDto);
+            return CreatedAtAction(nameof(GetOrdem), new { idc = ordemCriada.IdcOrdem }, ordemCriada);
+        }
+
+        [HttpPost("porCodigo")]
+        public async Task<ActionResult<OrdemResponseDTO>> PostOrdemPorCodigos(OrdemRequestCodigoDTO ordemDto)
+        {
+            if (!ModelState.IsValid)
+            {
+                return BadRequest(ModelState);
+            }
+
+            var ordemProcessada = await _ordemService.CriarOuAtualizarPorCodigo(ordemDto);
+            return Ok(ordemProcessada);
+        }
+
+        // PUT
+        [HttpPut("{id}")]
+        public async Task<IActionResult> PutOrdem(long id, OrdemUpdateDTO ordemDto)
+        {
+            if (!ModelState.IsValid)
+            {
+                return BadRequest(ModelState);
+            }
+
+            await _ordemService.AtualizarOrdem(id, ordemDto);
+            return Ok();
+        }
+
+        // DELETE
+        [HttpDelete("{idc}")]
+        public async Task<ActionResult> DeleteOrdem(long idc)
+        {
+            await _ordemService.DeletarOrdem(idc);
+            return Ok();
+        }
+    }
+}

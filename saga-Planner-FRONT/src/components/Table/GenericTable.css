@@ -1,0 +1,35 @@
+/* Estilo base (xs) */
+.table-container {
+    overflow-x: auto;
+    width: 100%;
+    max-width: 100%;
+  }
+  
+  /* sm: >=600px */
+  @media (min-width: 600px) {
+    .table-container {
+      width: 800px;
+    }
+  }
+  
+  /* md: >=900px */
+  @media (min-width: 900px) {
+    .table-container {
+      width: 1000px;
+    }
+  }
+  
+  /* lg: >=1200px */
+  @media (min-width: 1200px) {
+    .table-container {
+      width: 1200px;
+    }
+  }
+  
+  /* xl: >=1536px */
+  @media (min-width: 1536px) {
+    .table-container {
+      width: 1250px;
+    }
+  }
+  

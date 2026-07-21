@@ -1,0 +1,253 @@
+using Microsoft.EntityFrameworkCore;
+using SagaPlanner_API.Application.DTOs.Ordem.Responses;
+using SagaPlanner_API.Application.DTOs.Ordem.Shared;
+using SagaPlanner_API.Domain.Entities;
+using SagaPlanner_API.Domain.Exceptions;
+using SagaPlanner_API.Infrastructure.Data;
+using System.Linq.Expressions;
+
+namespace SagaPlanner_API.Infrastructure.Repository
+{
+    public class OrdemRepository
+    {
+        private readonly AppDbContext _context;
+
+        public OrdemRepository(AppDbContext context)
+        {
+            _context = context;
+        }
+
+        public async Task<IEnumerable<OrdemResponseDTO>> ObterPaginaDeOrdens(long idcSite, FiltroOrdemDTO filtro)
+        {
+            var query = ObterOrdensQuery(idcSite, filtro);
+
+            query = AplicarOrdenacao(query, filtro.OrderBy, filtro.Ascendente);
+
+            return await query
+            .Skip((filtro.Pagina - 1) * filtro.Quantidade)
+            .Take(filtro.Quantidade)
+            .Select(MapToResponseDTOExpression())
+            .AsNoTracking()
+            .ToListAsync();
+        }
+
+        public async Task<OrdemResponseDTO?> ObterPorId(long idc)
+        {
+            return await _context.Ordens
+            .Where(o => o.IdcOrdem == idc)
+            .Select(MapToResponseDTOExpression())
+            .AsNoTracking()
+            .FirstOrDefaultAsync();
+        }
+
+        public async Task<Ordem?> ObterPorIdInterno(long idc)
+        {
+            return await _context.Ordens
+            .FirstOrDefaultAsync(x => x.IdcOrdem == idc);
+        }
+
+        public async Task<OrdemResponseDTO?> ObterPorNumero(long idcSite, string numero)
+        {
+            return await _context.Ordens
+            .Where(o => o.Numero == numero && o.IdcSite == idcSite)
+            .Select(MapToResponseDTOExpression())
+            .AsNoTracking()
+            .FirstOrDefaultAsync();
+        }
+
+        public async Task<Ordem?> ObterPorNumeroInterno(long idcSite, string numero)
+        {
+            return await _context.Ordens
+            .FirstOrDefaultAsync(o => o.Numero == numero && o.IdcSite == idcSite);
+        }
+
+        public async Task<IEnumerable<OrdemResponseDTO>> ObterDtosPorAgendamento(long idcAgendamento)
+        {
+            return await _context.Ordens
+            .Where(x => x.IdcAgendamento == idcAgendamento)
+            .Select(MapToResponseDTOExpression())
+            .AsNoTracking()
+            .ToListAsync();
+        }
+
+        public async Task<IEnumerable<Rota>> ObterTodasRotasComFaixas(long idcTransportadora)
+        {
+            return await _context.Rotas
+            .AsNoTracking()
+            .Include(r => r.FaixasCep)
+            .Where(r => r.IdcTransportadora == idcTransportadora && r.FaixasCep.Any())
+            .ToListAsync();
+        }
+
+        public async Task<Ordem> CriarOrdem(Ordem ordem)
+        {
+            //Console.WriteLine(ordem);
+            _context.Ordens.Add(ordem);
+            await _context.SaveChangesAsync();
+            return ordem;
+        }
+
+        public async Task SalvarAlteracoes()
+        {
+            await _context.SaveChangesAsync();
+        }
+
+        public async Task DeletarOrdem(Ordem ordem)
+        {
+            _context.Ordens.Remove(ordem);
+            await _context.SaveChangesAsync();
+        }
+
+        public async Task<Site?> ObterSitePorCodigo(string codigo)
+        {
+            return await _context.Sites.AsNoTracking().FirstOrDefaultAsync(s => s.CodigoSite == codigo);
+        }
+
+        public async Task<Transportadora?> ObterTransportadoraPorCodigo(string codigo)
+        {
+            return await _context.Transportadoras.AsNoTracking().FirstOrDefaultAsync(t => t.CodigoProprietario == codigo);
+        }
+
+        public async Task<Local?> ObterLocalPorCodigo(string codigo)
+        {
+            return await _context.Locais.AsNoTracking().FirstOrDefaultAsync(l => l.CodigoLocal == codigo);
+        }
+
+        public record AgendamentoAssociacaoDTO(long IdcAgendamento, DateTime DataAgendamento);
+        public async Task AssociarOrdensAgendamento(List<long> idcOrdens, AgendamentoAssociacaoDTO agendamento)
+        {
+            await _context.Ordens
+            .Where(o => idcOrdens.Contains(o.IdcOrdem))
+            .ExecuteUpdateAsync(s => s
+            .SetProperty(o => o.IdcAgendamento, o => agendamento.IdcAgendamento)
+            .SetProperty(o => o.Data, o => agendamento.DataAgendamento)
+            .SetProperty(o => o.Status, o => (int)StatusOrdem.Agendada));
+        }
+
+        public async Task AssociarOrdensAgendamento(List<long> idcOrdens, long idcAgendamento)
+        {
+            var dataDoAgendamento = await _context.Agendamentos
+            .Where(a => a.IdcAgendamento == idcAgendamento)
+            .Select(a => a.Data)
+            .FirstOrDefaultAsync();
+
+            if (dataDoAgendamento == default)
+            {
+                throw new NotFoundException($"Agendamento com Idc '{idcAgendamento}' no encontrado.");
+            }
+        }
+
+        public async Task DesassociarOrdensAgendamento(long idcAgendamento)
+        {
+            await _context.Ordens
+            .Where(o => o.IdcAgendamento == idcAgendamento)
+            .ExecuteUpdateAsync(s => s
+            .SetProperty(o => o.IdcAgendamento, o => null)
+            .SetProperty(o => o.Status, o => (int)StatusOrdem.Pendente));
+        }
+
+        private IQueryable<Ordem> ObterOrdensQuery(long idcSite, FiltroOrdemDTO filtro)
+        {
+            var query = _context.Ordens.Where(o => o.IdcSite == idcSite);
+
+            if (filtro.IdcTransportadora.HasValue)
+            {
+                query = query.Where(o => o.IdcTransportadora == filtro.IdcTransportadora.Value);
+            }
+
+            if (filtro.StatusCode.HasValue)
+            {
+                query = query.Where(o => o.Status == filtro.StatusCode.Value);
+            }
+
+            if (filtro.Numero != null)
+            {
+                Console.WriteLine(filtro.Numero);
+                query = query.Where(o => o.Numero == filtro.Numero);
+            }
+
+            if (filtro.SomenteAtrasadas == true)
+            {
+                query = query.Where(o => o.Data < DateTime.Today && o.Status != (int)StatusOrdem.Finalizado);
+            }
+
+            if (filtro.DataInicio.HasValue)
+            {
+                query = query.Where(o => o.Data >= filtro.DataInicio.Value);
+            }
+
+            if (filtro.DataFim.HasValue)
+            {
+                query = query.Where(o => o.Data < filtro.DataFim.Value.AddDays(1));
+            }
+
+            return query;
+        }
+
+        private IQueryable<Ordem> AplicarOrdenacao(IQueryable<Ordem> query, string? orderBy, bool? ascendente)
+        {
+            var direcaoAscendente = ascendente ?? true;
+
+            switch (orderBy?.ToLowerInvariant())
+            {
+                case "numero":
+                    return direcaoAscendente ? query.OrderBy(o => o.Numero) : query.OrderByDescending(o => o.Numero);
+                case "data":
+                    return direcaoAscendente ? query.OrderBy(o => o.Data) : query.OrderByDescending(o => o.Data);
+                case "peso":
+                    return direcaoAscendente ? query.OrderBy(o => o.Peso) : query.OrderByDescending(o => o.Peso);
+                case "numerovolume":
+                    return direcaoAscendente ? query.OrderBy(o => o.NumeroVolume) : query.OrderByDescending(o => o.NumeroVolume);
+                case "valor":
+                    return direcaoAscendente ? query.OrderBy(o => o.Valor) : query.OrderByDescending(o => o.Valor);
+                case "tipooperacao":
+                    return direcaoAscendente ? query.OrderBy(o => o.TipoOperacao) : query.OrderByDescending(o => o.TipoOperacao);
+                case "quantidadesku":
+                    return direcaoAscendente ? query.OrderBy(o => o.QuantidadeSKU) : query.OrderByDescending(o => o.QuantidadeSKU);
+                default:
+                    return query.OrderByDescending(o => o.Data);
+            }
+        }
+
+        public static Expression<Func<Ordem, OrdemResponseDTO>> MapToResponseDTOExpression()
+        {
+            return o => new OrdemResponseDTO
+            {
+                IdcOrdem = o.IdcOrdem,
+                IdcSite = o.IdcSite,
+                IdcLoteWMS = o.IdcLoteWMS,
+                Numero = o.Numero,
+                Data = o.Data,
+                IdcProprietario = o.IdcProprietario,
+                IdcTransportadora = o.IdcTransportadora,
+                NomeTransportadora = o.Transportadora != null ? o.Transportadora.NomeTransportadora : "Sem Transportadora",
+                Peso = o.Peso,
+                NumeroVolume = o.NumeroVolume,
+                Valor = o.Valor,
+                Observacao = o.OBS,
+                TipoOperacao = o.TipoOperacao,
+                IdcLocalPrevisto = o.IdcLocalPrevisto,
+                NumeroAgrupamento = o.NumeroAgrupamento,
+                IdcAgendamento = o.IdcAgendamento,
+                IdcRota = o.IdcRota,
+                NomeRota = o.Rota != null ? o.Rota.NomeRota : "Sem Rota",
+                Status = o.Status ?? 1,
+                TipoOperacaoNome = o.TipoOperacao == 1 ? "Carga" : o.TipoOperacao == 2 ? "Descarga" : "Indefinido",
+                QuantidadeSKU = o.QuantidadeSKU,
+                IdcFluxoOperacao = o.IdcFluxoOperacao
+            };
+        }
+
+        public async Task<int> QuantidadeOrdensAtrasadasCarga(int idcSite)
+        {
+            var quantidade = await _context.Ordens
+                .Where(x => x.IdcSite == idcSite
+                         && x.Data < DateTime.Today
+                         && x.TipoOperacao == 1
+                         && x.Status != (int)StatusOrdem.Finalizado)
+                .CountAsync();
+
+            return quantidade;
+        }
+    }
+}
