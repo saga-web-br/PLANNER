@@ -23,8 +23,18 @@ namespace SagaPlanner_API.Presentation.Controllers
         [HttpGet]
         public async Task<ActionResult<IEnumerable<OrdemResponseDTO>>> GetOrdens([FromQuery] long idcSite, [FromQuery] FiltroOrdemDTO filtro)
         {
-            var ordens = await _ordemService.ObterOrdens(idcSite, filtro);
-            return Ok(ordens);
+            var pagina = await _ordemService.ObterOrdens(idcSite, filtro);
+
+            // Total no cabeçalho: o corpo continua sendo a lista, compatível com os consumidores atuais.
+            Response.Headers["X-Total-Count"] = pagina.TotalCount.ToString();
+            return Ok(pagina.Items);
+        }
+
+        /// <summary>Preenche um veículo com as ordens do filtro que cabem nos limites dele.</summary>
+        [HttpPost("preencher")]
+        public async Task<ActionResult<PreenchimentoOrdensResponseDTO>> PreencherOrdens([FromBody] PreenchimentoOrdensRequestDTO dto)
+        {
+            return Ok(await _ordemService.PreencherOrdens(dto));
         }
 
         [HttpGet("{idc}")]

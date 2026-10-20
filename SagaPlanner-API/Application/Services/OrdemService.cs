@@ -3,6 +3,7 @@ using Microsoft.EntityFrameworkCore;
 using SagaPlanner_API.Application.DTOs.Ordem.Requests;
 using SagaPlanner_API.Application.DTOs.Ordem.Responses;
 using SagaPlanner_API.Application.DTOs.Ordem.Shared;
+using SagaPlanner_API.Application.DTOs.Paginacao;
 using SagaPlanner_API.Domain.Entities;
 using SagaPlanner_API.Domain.Exceptions;
 using SagaPlanner_API.Infrastructure.Repository;
@@ -18,9 +19,68 @@ namespace SagaPlanner_API.Application.Services
             _ordemRepository = ordemRepository;
         }
 
-        public async Task<IEnumerable<OrdemResponseDTO>> ObterOrdens(long idcSite, FiltroOrdemDTO filtro)
+        public async Task<PagedResult<OrdemResponseDTO>> ObterOrdens(long idcSite, FiltroOrdemDTO filtro)
         {
             return await _ordemRepository.ObterPaginaDeOrdens(idcSite, filtro);
+        }
+
+        /// <summary>
+        /// Percorre as ordens do filtro na ordem da prioridade e marca cada uma que ainda cabe nos
+        /// quatro limites. A que não cabe é pulada (a próxima, menor, pode caber); o limite de pedidos encerra.
+        /// </summary>
+        public async Task<PreenchimentoOrdensResponseDTO> PreencherOrdens(PreenchimentoOrdensRequestDTO dto)
+        {
+            var limites = dto.Limites;
+            if (limites.PesoMax <= 0 || limites.VolumeMax <= 0 || limites.OrdemMax <= 0 || limites.ValorMax <= 0)
+            {
+                throw new BadRequestException("O modelo do veículo precisa ter os quatro limites cadastrados (peso, volumes, pedidos e valor).");
+            }
+
+            (string? orderBy, bool ascendente) = dto.Prioridade switch
+            {
+                PrioridadePreenchimento.Antigas => ("data", true),
+                PrioridadePreenchimento.Peso => ("peso", false),
+                PrioridadePreenchimento.Valor => ("valor", false),
+                PrioridadePreenchimento.Tabela => (dto.Filtro.OrderBy, dto.Filtro.Ascendente),
+                _ => throw new BadRequestException($"Prioridade '{dto.Prioridade}' inválida."),
+            };
+
+            // Só ordens pendentes podem ser agendadas, independente do que vier no filtro.
+            var filtro = dto.Filtro with { StatusCode = (int)StatusOrdem.Pendente };
+            var selecionadas = dto.IdcOrdensSelecionadas.Distinct().ToList();
+
+            var (pedidos, peso, volumes, valor) = await _ordemRepository.SomarOrdens(dto.IdcSite, selecionadas);
+            var candidatas = await _ordemRepository.ObterCandidatasPreenchimento(
+                dto.IdcSite, filtro, orderBy, ascendente, selecionadas);
+
+            var resposta = new PreenchimentoOrdensResponseDTO();
+            foreach (var ordem in candidatas)
+            {
+                if (pedidos + 1 > limites.OrdemMax)
+                {
+                    resposta.LimiteAtingido ??= "pedidos";
+                    break;
+                }
+
+                string? estoura =
+                    peso + ordem.Peso > limites.PesoMax ? "peso" :
+                    volumes + ordem.NumeroVolume > limites.VolumeMax ? "volumes" :
+                    valor + ordem.Valor > limites.ValorMax ? "valor" :
+                    null;
+                if (estoura != null)
+                {
+                    resposta.LimiteAtingido ??= estoura;
+                    continue;
+                }
+
+                resposta.OrdensAdicionadas.Add(ordem);
+                pedidos++;
+                peso += ordem.Peso;
+                volumes += ordem.NumeroVolume;
+                valor += ordem.Valor;
+            }
+
+            return resposta;
         }
 
         public async Task<OrdemResponseDTO> ObterOrdemPorId(long idc)
@@ -79,7 +139,8 @@ namespace SagaPlanner_API.Application.Services
                 IdcLocalPrevisto = dto.IdcLocalPrevisto,
                 NumeroAgrupamento = dto.NumeroAgrupamento,
                 ListaCEP = dto.ListaCEP,
-                IdcRota = idcRotaEncontrada,
+                // Mesma regra da atualização: rota encontrada pelo CEP; senão, a informada.
+                IdcRota = idcRotaEncontrada ?? (int?)dto.IdcRota,
                 Status = (int)StatusOrdem.Pendente,
                 QuantidadeSKU = dto.QuantidadeSKU,
                 IDCUsuarioCriacao = dto.IDCUsuarioCriacao,

@@ -2,11 +2,12 @@ import { createTheme, ThemeProvider } from "@mui/material/styles";
 import Layout from "../src/pages/Layout";
 import "bootstrap/dist/css/bootstrap.min.css";
 import HomePage from "../src/pages/HomePage";
-import { Routes, Route } from "react-router-dom";
+import { Routes, Route, Navigate } from "react-router-dom";
 import UsuariosPage from "./pages/cadastros/usuarios/UsuariosPage";
 import MotoristasPage from "./pages/cadastros/motoristas/MotoristasPage";
 import VeiculosPage from "./pages/cadastros/veiculos/VeiculosPage";
-import AgendamentoPage from "./pages/agendamento/AgendamentoPage";
+// A tela legada (pages/agendamento/AgendamentoPage) segue no código, mas sem rota: /agendamentos usa a nova.
+import Agendamento2Page from "./pages/agendamento2/Agendamento2Page";
 import RelatorioAgendamento from "./pages/relatorioagendamento/RelatorioAgendamento";
 import SignInPage from "./modules/SignInPage";
 import { ToastContainer } from "react-toastify";
@@ -90,7 +91,8 @@ function App() {
               <Route path="/modeloveiculos" element={<ModeloVeiculoPage />} />
               <Route path="/rotas" element={<RotaPage />} />
               <Route path="/transportadoras" element={<TransportadoraPage />} />
-              <Route path="/agendamentos" element={<AgendamentoPage />} />
+              <Route path="/agendamentos" element={<Agendamento2Page />} />
+              <Route path="/agendamentos2" element={<Navigate to="/agendamentos" replace />} />
               <Route
                 path="/gerenciar-agendamentos"
                 element={<RelatorioAgendamento />}

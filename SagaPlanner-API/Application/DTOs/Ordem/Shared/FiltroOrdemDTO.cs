@@ -9,6 +9,14 @@
         public DateTime? DataInicio { get; init; }
         public DateTime? DataFim { get; init; }
         public string? Numero { get; init; }
+        /// <summary>1 = Carga, 2 = Descarga.</summary>
+        public int? TipoOperacao { get; init; }
+        public int? IdcRota { get; init; }
+        /// <summary>Só ordens sem rota. Ignora <see cref="IdcRota"/>.</summary>
+        public bool? SemRota { get; init; }
+        public int? IdcFluxoOperacao { get; init; }
+        /// <summary>Só ordens sem fluxo de operação. Ignora <see cref="IdcFluxoOperacao"/>.</summary>
+        public bool? SemFluxo { get; init; }
 
         // Paginação e Ordenação
         public int Pagina { get; init; } = 1;

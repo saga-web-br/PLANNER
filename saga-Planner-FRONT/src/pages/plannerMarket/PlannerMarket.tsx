@@ -33,6 +33,7 @@ export const PlannerForm = () => {
   };
 
   return (
+    <div className="planner-market">
     <div className="container">
       <div className="title">
         <h2>
@@ -82,6 +83,7 @@ export const PlannerForm = () => {
         />
         <button type="submit">QUERO O MEU PLANNER</button>
       </form>
+    </div>
     </div>
   );
 };

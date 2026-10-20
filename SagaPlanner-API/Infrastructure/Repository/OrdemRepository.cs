@@ -1,6 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using SagaPlanner_API.Application.DTOs.Ordem.Responses;
 using SagaPlanner_API.Application.DTOs.Ordem.Shared;
+using SagaPlanner_API.Application.DTOs.Paginacao;
 using SagaPlanner_API.Domain.Entities;
 using SagaPlanner_API.Domain.Exceptions;
 using SagaPlanner_API.Infrastructure.Data;
@@ -17,18 +18,58 @@ namespace SagaPlanner_API.Infrastructure.Repository
             _context = context;
         }
 
-        public async Task<IEnumerable<OrdemResponseDTO>> ObterPaginaDeOrdens(long idcSite, FiltroOrdemDTO filtro)
+        public async Task<PagedResult<OrdemResponseDTO>> ObterPaginaDeOrdens(long idcSite, FiltroOrdemDTO filtro)
         {
             var query = ObterOrdensQuery(idcSite, filtro);
+            var totalCount = await query.CountAsync();
 
             query = AplicarOrdenacao(query, filtro.OrderBy, filtro.Ascendente);
 
-            return await query
+            var items = await query
             .Skip((filtro.Pagina - 1) * filtro.Quantidade)
             .Take(filtro.Quantidade)
             .Select(MapToResponseDTOExpression())
             .AsNoTracking()
             .ToListAsync();
+
+            return new PagedResult<OrdemResponseDTO>
+            {
+                Items = items,
+                TotalCount = totalCount,
+                PageNumber = filtro.Pagina,
+                PageSize = filtro.Quantidade
+            };
+        }
+
+        /// <summary>Todas as ordens do filtro (sem paginação), na ordenação pedida, exceto as informadas.</summary>
+        public async Task<List<OrdemResponseDTO>> ObterCandidatasPreenchimento(
+            long idcSite, FiltroOrdemDTO filtro, string? orderBy, bool ascendente, IReadOnlyCollection<long> excluir)
+        {
+            var query = ObterOrdensQuery(idcSite, filtro);
+            if (excluir.Count > 0)
+            {
+                query = query.Where(o => !excluir.Contains(o.IdcOrdem));
+            }
+
+            return await AplicarOrdenacao(query, orderBy, ascendente)
+            .Select(MapToResponseDTOExpression())
+            .AsNoTracking()
+            .ToListAsync();
+        }
+
+        /// <summary>Soma de peso, volumes e valor das ordens informadas (do site), e quantas existem.</summary>
+        public async Task<(int Quantidade, decimal Peso, int Volumes, decimal Valor)> SomarOrdens(
+            long idcSite, IReadOnlyCollection<long> idcOrdens)
+        {
+            if (idcOrdens.Count == 0) return (0, 0, 0, 0);
+
+            var ordens = await _context.Ordens
+            .Where(o => o.IdcSite == idcSite && idcOrdens.Contains(o.IdcOrdem))
+            .Select(o => new { o.Peso, o.NumeroVolume, o.Valor })
+            .AsNoTracking()
+            .ToListAsync();
+
+            return (ordens.Count, ordens.Sum(o => o.Peso), ordens.Sum(o => o.NumeroVolume), ordens.Sum(o => o.Valor));
         }
 
         public async Task<OrdemResponseDTO?> ObterPorId(long idc)
@@ -164,6 +205,29 @@ namespace SagaPlanner_API.Infrastructure.Repository
             {
                 Console.WriteLine(filtro.Numero);
                 query = query.Where(o => o.Numero == filtro.Numero);
+            }
+
+            if (filtro.TipoOperacao.HasValue)
+            {
+                query = query.Where(o => o.TipoOperacao == filtro.TipoOperacao.Value);
+            }
+
+            if (filtro.SemRota == true)
+            {
+                query = query.Where(o => o.IdcRota == null || o.IdcRota == 0);
+            }
+            else if (filtro.IdcRota.HasValue)
+            {
+                query = query.Where(o => o.IdcRota == filtro.IdcRota.Value);
+            }
+
+            if (filtro.SemFluxo == true)
+            {
+                query = query.Where(o => o.IdcFluxoOperacao == null || o.IdcFluxoOperacao == 0);
+            }
+            else if (filtro.IdcFluxoOperacao.HasValue)
+            {
+                query = query.Where(o => o.IdcFluxoOperacao == filtro.IdcFluxoOperacao.Value);
             }
 
             if (filtro.SomenteAtrasadas == true)

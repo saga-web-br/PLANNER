@@ -2,7 +2,9 @@ import axios from "axios";
 import i18n from "../i18n";
 
 //export const BASE_URL = "http://192.168.50.137:8090";
-export const BASE_URL = "https://api.sagaplanner.com.br:8045";
+// Sobrescreva com VITE_API_BASE_URL em .env.local para apontar para a API local.
+export const BASE_URL =
+  import.meta.env.VITE_API_BASE_URL || "https://api.sagaplanner.com.br:8045";
 //export const BASE_URL = "http://192.168.50.37:8090";
 // export const BASE_URL = "http://localhost:5166";
 const api = axios.create({
