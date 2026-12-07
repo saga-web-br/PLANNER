@@ -45,6 +45,7 @@ import {
   AccordionDetails,
   ListItemButton, // Adicionado
 } from "@mui/material";
+import { alpha } from "@mui/material/styles";
 import {
   Refresh as RefreshIcon,
   Clear as ClearIcon,
@@ -68,6 +69,12 @@ import { idEmpresa } from "../../services/globals";
 import { LocalDTO, AgendamentoResponseDTO } from "../../interfaces/agendamento";
 import { PageHeader } from "../../components/PageHeader";
 import { ITransportadora } from "../../interfaces/transportadora";
+import {
+  consultarSituacaoDocas,
+  SituacaoRespostaWms,
+  type SituacaoAgendamentoWms,
+  type SituacaoDocasWms,
+} from "@/features/wms/api";
 
 // --- INTERFACES NECESSÁRIAS ---
 interface AgendamentoEmEsperaDTO {
@@ -587,9 +594,25 @@ const GerenciamentoPatio: React.FC = () => {
   const [proximoAgendamentoDisponivel, setProximoAgendamentoDisponivel] =
     useState<VeiculoEspera | null>(null);
 
+  const [situacaoWms, setSituacaoWms] = useState<SituacaoDocasWms | null>(null);
+
+  /** Situação no WMS dos veículos de cada doca, pelo id do local. */
+  const wmsPorDoca = useMemo(() => {
+    const porDoca = new Map<number, SituacaoAgendamentoWms[]>();
+    for (const agendamento of situacaoWms?.agendamentos ?? []) {
+      porDoca.set(agendamento.idcLocal, [...(porDoca.get(agendamento.idcLocal) ?? []), agendamento]);
+    }
+    return porDoca;
+  }, [situacaoWms]);
+
   const fetchBackendData = useCallback(
     async (showLoading = false) => {
       if (showLoading) setLoading(true);
+
+      // Sem esperar: o WMS pode levar até 30 s e não deve segurar o resto da tela.
+      consultarSituacaoDocas(siteID)
+        .then(setSituacaoWms)
+        .catch(() => setSituacaoWms(null));
 
       try {
         const [
@@ -1130,6 +1153,20 @@ const GerenciamentoPatio: React.FC = () => {
     const isDisponivel =
       local.quantidadeAtualVeiculo < local.quantidadeMaxVeiculo;
 
+    const wms = wmsPorDoca.get(local.id) ?? [];
+    const concluidosWms = wms.filter((agendamento) => agendamento.concluido).length;
+    const destaqueWms = concluidosWms > 0;
+    const rotuloWms =
+      concluidosWms === wms.length
+        ? "WMS concluído"
+        : destaqueWms
+          ? `WMS ${concluidosWms}/${wms.length} concluídos`
+          : "WMS pendente";
+    const detalheWms = wms
+      .flatMap((agendamento) => agendamento.pedidos)
+      .map((pedido) => `${pedido.numeroPedido}: ${pedido.situacao ?? pedido.mensagem}`)
+      .join("\n");
+
     return (
       <Card
         key={local.id}
@@ -1160,7 +1197,15 @@ const GerenciamentoPatio: React.FC = () => {
               : "#f5f5f5", // Verde se disponível, cinza se ocupado
           border: isSelected
             ? `3px solid ${theme.palette.primary.main}`
-            : `1px solid ${theme.palette.divider}`,
+            : destaqueWms
+              ? `3px solid ${theme.palette.success.main}`
+              : `1px solid ${theme.palette.divider}`,
+          // O WMS terminou: a doca pulsa até o veículo sair.
+          "@keyframes pulsoWms": {
+            "0%, 100%": { boxShadow: `0 0 0 0 ${alpha(theme.palette.success.main, 0.6)}` },
+            "50%": { boxShadow: `0 0 0 6px ${alpha(theme.palette.success.main, 0)}` },
+          },
+          animation: destaqueWms ? "pulsoWms 1.6s ease-in-out infinite" : undefined,
           transition: "all 0.2s ease-in-out",
           "&:hover": {
             transform: "translateY(-2px)",
@@ -1173,7 +1218,7 @@ const GerenciamentoPatio: React.FC = () => {
           borderRadius: "8px",
           display: "flex",
           flexDirection: "column",
-          opacity: isDisponivel ? 1 : 0.8, // Levemente opaco se ocupado
+          opacity: isDisponivel || destaqueWms ? 1 : 0.8, // Levemente opaco se ocupado
         }}
       >
         <CardContent
@@ -1263,6 +1308,16 @@ const GerenciamentoPatio: React.FC = () => {
                 color={isDisponivel ? "success" : "default"}
                 sx={{ fontSize: "0.65rem", fontWeight: "bold", height: "18px" }}
               />
+              {wms.length > 0 && (
+                <Chip
+                  label={rotuloWms}
+                  title={detalheWms}
+                  size="small"
+                  color={destaqueWms ? "success" : "default"}
+                  variant={destaqueWms ? "filled" : "outlined"}
+                  sx={{ fontSize: "0.65rem", fontWeight: "bold", height: "18px" }}
+                />
+              )}
             </Box>
             {local.quantidadeAtualVeiculo > 0 && ( // Mostra botão só se tiver veículo
               <IconButton
@@ -1385,6 +1440,12 @@ const GerenciamentoPatio: React.FC = () => {
                 </Button>
               </Box>
             </Box>
+            {(situacaoWms?.situacao === SituacaoRespostaWms.Falha ||
+              situacaoWms?.situacao === SituacaoRespostaWms.CredencialRecusada) && (
+              <Alert severity="warning" sx={{ mb: 1, py: 0, flexShrink: 0 }}>
+                Situação do WMS indisponível: {situacaoWms.mensagem}
+              </Alert>
+            )}
             {loading && locaisFiltrados.length === 0 ? (
               <Box
                 sx={{

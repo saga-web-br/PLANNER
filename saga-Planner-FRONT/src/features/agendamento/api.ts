@@ -1,4 +1,5 @@
 import api from "@/services/api";
+import { TEMPO_LIMITE_WMS, type ResultadoWms } from "@/features/wms/api";
 import type { ParametrosFiltro } from "./filtros";
 import type { IMotorista } from "@/pages/cadastros/motoristas/MotoristasModal";
 import type {
@@ -44,10 +45,10 @@ export async function listarTransportadoras(idEmpresa: number) {
 }
 
 export async function buscarSite(idcSite: number) {
-  const { data } = await api.get<ISite[]>("/Site/buscar-por-id", {
+  const { data } = await api.get<ISite | null>("/Site/buscar-por-id", {
     params: { idcSite },
   });
-  return data[0] ?? null;
+  return data || null;
 }
 
 export async function listarFluxosOperacao(idEmpresa: number) {
@@ -145,9 +146,17 @@ export async function listarAgendamentos(idcSite: number, idcTransportadora?: nu
   return data;
 }
 
+/** Salva e, se o site tiver conector, avisa o WMS: `wms` diz se ele recebeu. O agendamento fica salvo de qualquer forma. */
 export async function criarAgendamento(agendamento: Agendamento) {
-  await api.post("/Agendamento", agendamento);
+  const { data } = await api.post<AgendamentoResponseDTO & { wms?: ResultadoWms | null }>(
+    "/Agendamento",
+    agendamento,
+    { timeout: TEMPO_LIMITE_WMS },
+  );
+  return data;
 }
+
+export type AgendamentoCriado = Awaited<ReturnType<typeof criarAgendamento>>;
 
 // --- Cadastros rápidos (reaproveitam os modais da tela legada) ---
 

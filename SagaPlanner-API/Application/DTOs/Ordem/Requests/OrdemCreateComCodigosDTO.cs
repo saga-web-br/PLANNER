@@ -5,9 +5,11 @@ namespace SagaPlanner_API.Application.DTOs.Ordem.Requests
 {
     public class OrdemRequestCodigoDTO
     {
-        // idc site
-        [Required(ErrorMessage = "IdcSite é obrigatório.")]
-        public required string CodigoSite { get; set; }
+        // Sem o modificador 'required' de propósito: com ele, o campo ausente falha na leitura do JSON
+        // e o cliente recebe uma mensagem interna em inglês no lugar destas.
+        // Os tamanhos máximos são os das colunas de SAG_MOVORDCRG.
+        [Required(ErrorMessage = "Código do site é obrigatório.")]
+        public string CodigoSite { get; set; } = null!;
 
         // codigo lote
         public string? CodigoLote { get; set; }
@@ -15,14 +17,16 @@ namespace SagaPlanner_API.Application.DTOs.Ordem.Requests
         //[Required(ErrorMessage = "Data do Agendamento é obrigatória.")]
         public DateTime? Data { get; set; }
 
-        [Required(ErrorMessage = "Número da Ordem é obrigatório.")]
-        [StringLength(60, ErrorMessage = "Observação: Máximo 60 caracteres")]
-        public required string Numero { get; set; }
+        [Required(ErrorMessage = "Número da ordem é obrigatório.")]
+        [StringLength(40, ErrorMessage = "Número da ordem: máximo de 40 caracteres.")]
+        public string Numero { get; set; } = null!;
 
         public string? CodigoProprietario { get; set; }
 
-        public required string CodigoTransportadora { get; set; }
+        [Required(ErrorMessage = "Código da transportadora é obrigatório.")]
+        public string CodigoTransportadora { get; set; } = null!;
 
+        [StringLength(200, ErrorMessage = "Observação: máximo de 200 caracteres.")]
         public string? Observação { get; set; }
 
         public decimal? Peso { get; set; }
@@ -31,12 +35,16 @@ namespace SagaPlanner_API.Application.DTOs.Ordem.Requests
 
         public decimal? Valor { get; set; }
 
+        // Obrigatório só para ordem nova; na atualização, ausente mantém o atual.
+        [Range(1, 2, ErrorMessage = "Tipo de operação deve ser 1 (carga) ou 2 (descarga).")]
         public int? TipoOperacao { get; set; }
 
         public string? CodigoLocalPrevisto { get; set; }
 
+        [StringLength(40, ErrorMessage = "Número de agrupamento: máximo de 40 caracteres.")]
         public string? NumeroAgrupamento { get; set; }
 
+        [StringLength(400, ErrorMessage = "Lista de CEPs: máximo de 400 caracteres.")]
         public string? ListaCEP { get; set; }
 
         public int? IdcRota { get; set; }

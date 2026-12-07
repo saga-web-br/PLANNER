@@ -3,6 +3,7 @@ import { toast } from "react-toastify";
 import Navbar from "@/components/Navbar/Navbar";
 import { PageHeader } from "@/components/PageHeader";
 import { TooltipProvider } from "@/components/ui/tooltip";
+import type { AgendamentoCriado } from "@/features/agendamento/api";
 import { BarraAgendamento } from "@/features/agendamento/components/BarraAgendamento";
 import { BarraFiltros } from "@/features/agendamento/components/BarraFiltros";
 import { BotaoPreencher } from "@/features/agendamento/components/BotaoPreencher";
@@ -23,7 +24,10 @@ import { useReferencias } from "@/features/agendamento/hooks/useReferencias";
 import { useSelecaoOrdens } from "@/features/agendamento/hooks/useSelecaoOrdens";
 import { calcularUsoCapacidade, listarPendencias } from "@/features/agendamento/regras";
 import { lerSessao } from "@/features/agendamento/sessao";
-import { TipoOperacao, type ITransportadora } from "@/features/agendamento/types";
+import { PerfilUsuario, TipoOperacao, type ITransportadora } from "@/features/agendamento/types";
+import { DialogAvisoWms } from "@/features/wms/DialogAvisoWms";
+import { SituacaoRespostaWms } from "@/features/wms/api";
+import { useAvisoWms } from "@/features/wms/useAvisoWms";
 
 /** Em teste: os totalizadores estão no rodapé; o card Resumo da seleção fica oculto (não removido). */
 const MOSTRAR_RESUMO_SELECAO = false;
@@ -74,13 +78,20 @@ export default function Agendamento2Page() {
     [idcTransportadora, recursos.veiculo, recursos.motorista, selecao.ordens.length, usoCapacidade, horario.dataHora, horario.motivo],
   );
 
-  const aoAgendar = useCallback(() => {
-    toast.success("Agendamento realizado com sucesso!");
+  const aviso = useAvisoWms(agenda.recarregar);
+
+  const aoAgendar = useCallback((criado: AgendamentoCriado) => {
+    toast.success(
+      criado.wms?.situacao === SituacaoRespostaWms.Sucesso
+        ? "Agendamento realizado e WMS avisado!"
+        : "Agendamento realizado com sucesso!",
+    );
     selecao.limpar();
     horario.limparHora();
     ordens.recarregar();
     agenda.recarregar();
-  }, [selecao, horario, ordens, agenda]);
+    aviso.tratar(criado, criado.wms);
+  }, [selecao, horario, ordens, agenda, aviso]);
 
   const confirmacao = useConfirmacaoAgendamento({
     sessao,
@@ -91,6 +102,7 @@ export default function Agendamento2Page() {
     tipo,
     fluxos: referencias.fluxos,
     dataHora: horario.dataHora,
+    avisaWms: referencias.site?.temConectorWms ?? false,
     onSucesso: aoAgendar,
   });
 
@@ -190,6 +202,7 @@ export default function Agendamento2Page() {
                     onHora={horario.selecionarHora}
                     motivoHora={horario.motivo}
                   agenda={agenda}
+                  onReenviarWms={aviso.reenviar}
                 />
                 {MOSTRAR_RESUMO_SELECAO && (
                   <PainelCapacidade veiculo={recursos.veiculo} uso={usoCapacidade} totais={selecao.totais} />
@@ -221,6 +234,8 @@ export default function Agendamento2Page() {
         dataHora={horario.dataHora}
         hora={horario.hora}
       />
+
+      <DialogAvisoWms aviso={aviso} administrador={sessao.idTipoUsuario === PerfilUsuario.OperadorCD} />
 
       <CadastrosRapidos
         aberto={cadastro}

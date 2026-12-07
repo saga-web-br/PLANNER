@@ -13,7 +13,7 @@ import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip
 import { formatarDataExtenso } from "../format";
 import { chaveDia, type Agenda } from "../hooks/useAgenda";
 import { ROTULO_MOTIVO } from "../regras";
-import { TipoOperacao, type ISite, type MotivoIndisponivel, type Slot } from "../types";
+import { TipoOperacao, type AgendamentoResponseDTO, type ISite, type MotivoIndisponivel, type Slot } from "../types";
 import { DialogAgendamentosDia } from "./DialogAgendamentosDia";
 
 interface PainelDisponibilidadeProps {
@@ -26,6 +26,7 @@ interface PainelDisponibilidadeProps {
   onHora: (hora: string | null) => void;
   motivoHora: MotivoIndisponivel | null;
   agenda: Agenda;
+  onReenviarWms: (agendamento: AgendamentoResponseDTO) => void;
 }
 
 type Aba = "mes" | "dia";
@@ -130,6 +131,10 @@ export function PainelDisponibilidade(p: PainelDisponibilidadeProps) {
         tipo={p.tipo}
         agendamentos={p.agenda.doDia}
         hora={p.hora}
+        onReenviarWms={(agendamento) => {
+          setVerAgendamentos(false);
+          p.onReenviarWms(agendamento);
+        }}
       />
     </Card>
   );

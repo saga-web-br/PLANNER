@@ -152,28 +152,48 @@ namespace SagaPlanner_API.Application.Services
             return await ObterOrdemPorId(ordemCriada.IdcOrdem);
         }
 
-        public async Task<OrdemResponseDTO> CriarOuAtualizarPorCodigo(OrdemRequestCodigoDTO dto)
+        /// <summary>Os códigos são procurados só dentro da empresa informada (a do usuário autenticado).</summary>
+        public async Task<OrdemResponseDTO> CriarOuAtualizarPorCodigo(OrdemRequestCodigoDTO dto, int idcEmpresa)
         {
-            var site = await _ordemRepository.ObterSitePorCodigo(dto.CodigoSite);
+            // Junta tudo o que falta cadastrar, para o cliente não descobrir um código por tentativa.
+            var naoEncontrados = new List<string>();
+
+            var site = await _ordemRepository.ObterSitePorCodigo(dto.CodigoSite, idcEmpresa);
             if (site == null)
             {
-                throw new NotFoundException($"Site com código '{dto.CodigoSite}' não encontrado.");
+                naoEncontrados.Add($"Site com código '{dto.CodigoSite}' não encontrado no Planner.");
             }
 
-            Transportadora? transportadora = await _ordemRepository.ObterTransportadoraPorCodigo(dto.CodigoTransportadora);
+            Transportadora? transportadora = await _ordemRepository.ObterPessoaPorCodigo(dto.CodigoTransportadora, idcEmpresa);
             if (transportadora == null)
             {
-                throw new NotFoundException($"Transportadora com código '{dto.CodigoTransportadora}' não encontrada.");
+                naoEncontrados.Add($"Transportadora com código '{dto.CodigoTransportadora}' não encontrada no Planner.");
+            }
+
+            long? idcProprietario = null;
+            if (!string.IsNullOrWhiteSpace(dto.CodigoProprietario))
+            {
+                var proprietario = await _ordemRepository.ObterPessoaPorCodigo(dto.CodigoProprietario, idcEmpresa);
+                if (proprietario == null)
+                {
+                    naoEncontrados.Add($"Proprietário com código '{dto.CodigoProprietario}' não encontrado no Planner.");
+                }
+                idcProprietario = proprietario?.IdcTransportadora;
             }
 
             Local? localPrevisto = null;
-            if (!string.IsNullOrEmpty(dto.CodigoLocalPrevisto))
+            if (site != null && !string.IsNullOrEmpty(dto.CodigoLocalPrevisto))
             {
-                localPrevisto = await _ordemRepository.ObterLocalPorCodigo(dto.CodigoLocalPrevisto);
+                localPrevisto = await _ordemRepository.ObterLocalPorCodigo(dto.CodigoLocalPrevisto, site.IdcSite);
                 if (localPrevisto == null)
                 {
-                    throw new NotFoundException($"Local com código '{dto.CodigoLocalPrevisto}' não encontrado.");
+                    naoEncontrados.Add($"Local com código '{dto.CodigoLocalPrevisto}' não encontrado no site '{dto.CodigoSite}' do Planner.");
                 }
+            }
+
+            if (site == null || transportadora == null || naoEncontrados.Count > 0)
+            {
+                throw new NotFoundException(string.Join(" ", naoEncontrados));
             }
 
             int? idcRotaEncontrada = null;
@@ -186,6 +206,11 @@ namespace SagaPlanner_API.Application.Services
 
             if (ordemExistente != null)
             {
+                if (idcRotaEncontrada == null && dto.IdcRota.HasValue && !await _ordemRepository.RotaExiste(dto.IdcRota.Value))
+                {
+                    throw new NotFoundException($"Rota com ID '{dto.IdcRota}' não encontrada no Planner.");
+                }
+
                 ordemExistente.Data = dto.Data ?? ordemExistente.Data;
                 ordemExistente.Peso = dto.Peso ?? ordemExistente.Peso;
                 ordemExistente.NumeroVolume = dto.NumeroVolume ?? ordemExistente.NumeroVolume;
@@ -196,6 +221,7 @@ namespace SagaPlanner_API.Application.Services
                 ordemExistente.ListaCEP = dto.ListaCEP;
                 ordemExistente.IdcRota = idcRotaEncontrada ?? dto.IdcRota ?? ordemExistente.IdcRota;
                 ordemExistente.IdcTransportadora = transportadora.IdcTransportadora;
+                ordemExistente.IdcProprietario = idcProprietario ?? ordemExistente.IdcProprietario;
                 ordemExistente.IdcLocalPrevisto = localPrevisto?.IdcLocal;
 
                 await _ordemRepository.SalvarAlteracoes();
@@ -203,6 +229,11 @@ namespace SagaPlanner_API.Application.Services
             }
             else
             {
+                if (dto.TipoOperacao == null)
+                {
+                    throw new BadRequestException("Tipo de operação é obrigatório para ordem nova: 1 (carga) ou 2 (descarga).");
+                }
+
                 var novaOrdem = new Ordem
                 {
                     Numero = dto.Numero,
@@ -212,11 +243,11 @@ namespace SagaPlanner_API.Application.Services
                     NumeroVolume = dto.NumeroVolume ?? 0,
                     Valor = dto.Valor ?? 0,
                     OBS = dto.Observação,
-                    TipoOperacao = dto.TipoOperacao ?? 0,
+                    TipoOperacao = dto.TipoOperacao.Value,
                     NumeroAgrupamento = dto.NumeroAgrupamento,
                     IdcTransportadora = transportadora.IdcTransportadora,
                     IdcLocalPrevisto = localPrevisto?.IdcLocal,
-                    IdcProprietario = 3,
+                    IdcProprietario = idcProprietario,
                     IdcLoteWMS = 0,
                     ListaCEP = dto.ListaCEP,
                     IdcRota = idcRotaEncontrada,

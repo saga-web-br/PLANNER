@@ -64,7 +64,7 @@ namespace SagaPlanner_API.Presentation.Controllers
         }
 
         [HttpPost("cadastrar-usuario")]
-        //[Authorize]
+        [Authorize]
         public async Task<ActionResult<UsuarioResponseDTO>> Create([FromBody] UsuarioCreateDTO usuarioDto)
         {
             if (!ModelState.IsValid)

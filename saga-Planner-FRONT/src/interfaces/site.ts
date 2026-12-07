@@ -26,4 +26,6 @@ export interface ISite {
   capacidadeDescarga?: number;
   capacidadeAgendamento?: number;
   diasOperacao?: number[];
+  /** Os agendamentos deste site são avisados ao WMS. */
+  temConectorWms?: boolean;
 }

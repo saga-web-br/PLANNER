@@ -4,7 +4,9 @@ using SagaPlanner_API.Application.DTOs.Agendamento.Requests;
 using SagaPlanner_API.Application.DTOs.Agendamento.Responses;
 using SagaPlanner_API.Application.DTOs.Agendamento.Shared;
 using SagaPlanner_API.Application.DTOs.Ordem.Responses;
+using SagaPlanner_API.Application.DTOs.Wms;
 using SagaPlanner_API.Application.Services;
+using SagaPlanner_API.Infrastructure.Repository;
 
 namespace SagaPlanner_API.Presentation.Controllers
 {
@@ -14,10 +16,20 @@ namespace SagaPlanner_API.Presentation.Controllers
     public class AgendamentoController : ControllerBase
     {
         private readonly AgendamentoService _agendamentoService;
+        private readonly WmsService _wmsService;
+        private readonly SiteRepository _siteRepository;
+        private readonly UsuarioRepository _usuarioRepository;
 
-        public AgendamentoController(AgendamentoService agendamentoService)
+        public AgendamentoController(
+            AgendamentoService agendamentoService,
+            WmsService wmsService,
+            SiteRepository siteRepository,
+            UsuarioRepository usuarioRepository)
         {
             _agendamentoService = agendamentoService;
+            _wmsService = wmsService;
+            _siteRepository = siteRepository;
+            _usuarioRepository = usuarioRepository;
         }
 
         [HttpGet]
@@ -77,9 +89,36 @@ namespace SagaPlanner_API.Presentation.Controllers
         [HttpPost]
         public async Task<ActionResult> PostAgendamento(AgendamentoCreateDTO agendamentoDto)
         {
-            var agendamentoIdc = await _agendamentoService.CriarAgendamento(agendamentoDto);
+            var (agendamentoIdc, wms) = await _agendamentoService.CriarAgendamento(agendamentoDto);
             var agendamentoCriado = await _agendamentoService.AgendamentoPorId(agendamentoIdc);
+            agendamentoCriado.Wms = wms;
             return CreatedAtAction(nameof(GetAgendamento), new { idc = agendamentoIdc }, agendamentoCriado);
+        }
+
+        /// <summary>Reenvia ao WMS o aviso de um agendamento já salvo.</summary>
+        [HttpPost("{idcAgendamento}/wms")]
+        public async Task<ActionResult<ResultadoWms>> PostAvisarWms(long idcAgendamento)
+        {
+            var usuario = await _usuarioRepository.ObterAtivo(User);
+            if (usuario == null) return Unauthorized(new { error = "Usuário não encontrado ou inativo." });
+
+            var site = await _siteRepository.ObterPorAgendamento(idcAgendamento);
+            if (site == null || site.IdcEmpresa != usuario.IdcEmpresa) return NotFound(new { error = "Agendamento não encontrado." });
+
+            return Ok(await _wmsService.AvisarAgendamento(idcAgendamento));
+        }
+
+        /// <summary>Situação no WMS dos veículos em atendimento nas docas do site. Para a tela de pátio, que consulta em intervalos.</summary>
+        [HttpGet("situacao-wms")]
+        public async Task<ActionResult<SituacaoDocasWms>> GetSituacaoWms(int idcSite)
+        {
+            var usuario = await _usuarioRepository.ObterAtivo(User);
+            if (usuario == null) return Unauthorized(new { error = "Usuário não encontrado ou inativo." });
+
+            var site = await _siteRepository.BuscarPorIdInterno(idcSite);
+            if (site == null || site.IdcEmpresa != usuario.IdcEmpresa) return NotFound(new { error = "Site não encontrado." });
+
+            return Ok(await _wmsService.ConsultarSituacaoDocas(site));
         }
 
         [HttpPost("{idcAgendamento}/Chegada")]

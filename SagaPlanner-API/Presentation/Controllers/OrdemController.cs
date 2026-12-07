@@ -4,6 +4,7 @@ using SagaPlanner_API.Application.DTOs.Ordem.Requests;
 using SagaPlanner_API.Application.DTOs.Ordem.Responses;
 using SagaPlanner_API.Application.DTOs.Ordem.Shared;
 using SagaPlanner_API.Application.Services;
+using SagaPlanner_API.Infrastructure.Repository;
 
 namespace SagaPlanner_API.Presentation.Controllers
 {
@@ -13,10 +14,12 @@ namespace SagaPlanner_API.Presentation.Controllers
     public class OrdemController : ControllerBase
     {
         private readonly OrdemService _ordemService;
+        private readonly UsuarioRepository _usuarioRepository;
 
-        public OrdemController(OrdemService ordemService)
+        public OrdemController(OrdemService ordemService, UsuarioRepository usuarioRepository)
         {
             _ordemService = ordemService;
+            _usuarioRepository = usuarioRepository;
         }
 
         // GET
@@ -65,7 +68,13 @@ namespace SagaPlanner_API.Presentation.Controllers
                 return BadRequest(ModelState);
             }
 
-            var ordemProcessada = await _ordemService.CriarOuAtualizarPorCodigo(ordemDto);
+            var usuario = await _usuarioRepository.ObterAtivo(User);
+            if (usuario == null)
+            {
+                return Unauthorized(new { error = "Usuário não encontrado ou inativo." });
+            }
+
+            var ordemProcessada = await _ordemService.CriarOuAtualizarPorCodigo(ordemDto, usuario.IdcEmpresa);
             return Ok(ordemProcessada);
         }
 

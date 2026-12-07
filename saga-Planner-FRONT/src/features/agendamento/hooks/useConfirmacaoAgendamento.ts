@@ -26,8 +26,17 @@ interface Parametros {
   tipo: TipoOperacao;
   fluxos: FluxoOperacao[];
   dataHora: Date | null;
-  onSucesso: () => void;
+  /** O site tem conector: a confirmação também avisa o WMS. */
+  avisaWms: boolean;
+  onSucesso: (criado: agendamentoApi.AgendamentoCriado) => void;
 }
+
+/** Passo mostrado enquanto o agendamento é confirmado. */
+export type EtapaConfirmacao = "salvando" | "avisando-wms";
+
+/** Tempo mínimo de cada passo na tela, para dar para ler. */
+const TEMPO_LEITURA_MS = 1200;
+const esperar = (ms: number) => new Promise<void>((resolver) => setTimeout(resolver, ms));
 
 /** Opções que o usuário pode escolher para rota/fluxo, conforme a resolução. */
 function opcoesParaEscolha<T>(
@@ -53,7 +62,8 @@ export function useConfirmacaoAgendamento(p: Parametros) {
   const [rotaId, setRotaId] = useState<number | null>(null);
   const [fluxoId, setFluxoId] = useState<number | null>(null);
   const [observacao, setObservacao] = useState("");
-  const [enviando, setEnviando] = useState(false);
+  const [etapa, setEtapa] = useState<EtapaConfirmacao | null>(null);
+  const enviando = etapa !== null;
   const [erro, setErro] = useState<string | null>(null);
 
   const resolucaoRota = useMemo(() => resolverRota(p.ordens), [p.ordens]);
@@ -137,17 +147,24 @@ export function useConfirmacaoAgendamento(p: Parametros) {
       IDCUsuarioCriacao: p.sessao.idUsuario,
     };
 
-    setEnviando(true);
+    setEtapa("salvando");
     setErro(null);
     try {
-      await agendamentoApi.criarAgendamento(agendamento);
+      // A API salva e avisa o WMS na mesma chamada: os passos seguem o tempo, mas um erro aparece na hora.
+      const resposta = agendamentoApi.criarAgendamento(agendamento);
+      if (p.avisaWms) {
+        await Promise.race([esperar(TEMPO_LEITURA_MS), resposta.then(() => esperar(TEMPO_LEITURA_MS))]);
+        setEtapa("avisando-wms");
+        await Promise.all([resposta, esperar(TEMPO_LEITURA_MS)]);
+      }
+      const criado = await resposta;
       setAberto(false);
       setObservacao("");
-      p.onSucesso();
+      p.onSucesso(criado);
     } catch (e) {
       setErro(mensagemDeErro(e, "Erro ao agendar."));
     } finally {
-      setEnviando(false);
+      setEtapa(null);
     }
   }, [p, rotaId, fluxoId, observacao]);
 
@@ -157,6 +174,7 @@ export function useConfirmacaoAgendamento(p: Parametros) {
     fechar,
     confirmar,
     enviando,
+    etapa,
     erro,
     observacao,
     setObservacao,

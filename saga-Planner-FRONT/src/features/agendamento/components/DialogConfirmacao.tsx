@@ -1,4 +1,4 @@
-import { CircleAlert, Info } from "lucide-react";
+import { CircleAlert, Info, LoaderCircle } from "lucide-react";
 import { cn } from "cn";
 import { Button } from "@/components/ui/button";
 import {
@@ -14,7 +14,7 @@ import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Textarea } from "@/components/ui/textarea";
 import { formatarData, formatarPeso } from "../format";
-import type { ConfirmacaoAgendamento } from "../hooks/useConfirmacaoAgendamento";
+import type { ConfirmacaoAgendamento, EtapaConfirmacao } from "../hooks/useConfirmacaoAgendamento";
 import {
   ROTULO_TIPO_OPERACAO,
   TipoOperacao,
@@ -23,6 +23,11 @@ import {
   type Motorista,
   type Totais,
 } from "../types";
+
+const ROTULO_ETAPA: Record<EtapaConfirmacao, string> = {
+  salvando: "Salvando agendamento…",
+  "avisando-wms": "Avisando o WMS…",
+};
 
 interface DialogConfirmacaoProps {
   confirmacao: ConfirmacaoAgendamento;
@@ -101,7 +106,8 @@ export function DialogConfirmacao(p: DialogConfirmacaoProps) {
             Cancelar
           </Button>
           <Button onClick={c.confirmar} disabled={!podeConfirmar}>
-            {c.enviando ? "Agendando…" : "Confirmar agendamento"}
+            {c.etapa && <LoaderCircle className="tw:animate-spin" />}
+            {c.etapa ? ROTULO_ETAPA[c.etapa] : "Confirmar agendamento"}
           </Button>
         </DialogFooter>
       </DialogContent>

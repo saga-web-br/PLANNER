@@ -36,6 +36,8 @@ namespace SagaPlanner_API.Application.DTOs.Site.Responses
         public int? CapacidadeCarga { get; set; }
         public int? CapacidadeDescarga { get; set; }
         public int? CapacidadeAgendamento { get; set; }
+        /// <summary>Os agendamentos deste site são avisados ao WMS.</summary>
+        public bool TemConectorWms { get; set; }
     }
 
     public class DadosCargaSite

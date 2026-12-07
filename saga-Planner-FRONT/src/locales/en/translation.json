@@ -71,6 +71,7 @@
   },
 
   "tela_sites": {
+    "conector_wms": "WMS connector",
     "titulo_pagina": "Site Management",
     "buscar_site": "Search Site...",
     "novo_site": "New Site",

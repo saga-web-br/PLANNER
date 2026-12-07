@@ -21,6 +21,8 @@ export interface AgendamentoResponseDTO {
   dataInicioAtendimento?: Date;
   dataChegada?: Date;
   dataSaida?: Date;
+  /** Aviso ao WMS: nulo = site sem conector, 1 = pendente, 2 = avisado. */
+  situacaoWms?: number | null;
 }
 export interface AgendamentoPortariaDTO {
   idcAgendamento: number;

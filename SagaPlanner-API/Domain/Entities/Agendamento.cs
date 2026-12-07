@@ -61,6 +61,10 @@ namespace SagaPlanner_API.Domain.Entities
         public int? IdcFluxoOperacao { get; set; }
         public FluxoOperacao? FluxoOperacao { get; set; }
 
+        /// <summary>Ver SituacaoAvisoWms. Nulo: site sem conector com o WMS.</summary>
+        [Column("IDCSITWMS")]
+        public int? SituacaoWms { get; set; }
+
         [Column("IDCLOC")]
         public long? IdcLocal { get; set; }
         public Local? Local { get; set; }

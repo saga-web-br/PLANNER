@@ -1,5 +1,6 @@
 ﻿using Microsoft.EntityFrameworkCore.Metadata.Internal;
 using System.ComponentModel.DataAnnotations.Schema;
+using System.Text.Json.Serialization;
 
 namespace SagaPlanner_API.Domain.Entities
 {
@@ -56,6 +57,17 @@ namespace SagaPlanner_API.Domain.Entities
         public int? CapacidadeDescarga { get; set; }
         [Column("CAPAGD")]
         public int? CapacidadeAgendamento { get; set; }
+
+        // conector com o WMS: fora do JSON, a credencial não pode ir para a tela
+        [JsonIgnore]
+        [Column("URLSISTEMA_WMS")]
+        public string? UrlWms { get; set; }
+        [JsonIgnore]
+        [Column("USUARIO_WMS")]
+        public string? UsuarioWms { get; set; }
+        [JsonIgnore]
+        [Column("SENHA_WMS")]
+        public string? SenhaWms { get; set; }
 
         // relação com usuários
         public ICollection<RelacaoUsuarioSite> RelacoesUsuario { get; set; }

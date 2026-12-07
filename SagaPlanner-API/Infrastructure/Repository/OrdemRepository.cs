@@ -2,6 +2,7 @@ using Microsoft.EntityFrameworkCore;
 using SagaPlanner_API.Application.DTOs.Ordem.Responses;
 using SagaPlanner_API.Application.DTOs.Ordem.Shared;
 using SagaPlanner_API.Application.DTOs.Paginacao;
+using SagaPlanner_API.Application.DTOs.Wms;
 using SagaPlanner_API.Domain.Entities;
 using SagaPlanner_API.Domain.Exceptions;
 using SagaPlanner_API.Infrastructure.Data;
@@ -111,6 +112,36 @@ namespace SagaPlanner_API.Infrastructure.Repository
             .ToListAsync();
         }
 
+        public async Task<ConfirmaAgendamentoYmsDTO> ObterConfirmacaoParaWms(long idcAgendamento)
+        {
+            var agendamento = await _context.Agendamentos
+            .Where(a => a.IdcAgendamento == idcAgendamento)
+            .Join(_context.Sites, a => a.IdcSite, s => (long)s.IdcSite, (a, s) => new
+            {
+                s.CodigoSite,
+                a.Data,
+                CodigoTransportadora = _context.Transportadoras.Where(t => t.IdcTransportadora == a.IdcTransportadora).Select(t => t.CodigoProprietario).FirstOrDefault(),
+                PlacaVeiculo = _context.Veiculos.Where(v => v.IdcVeiculo == a.IdcVeiculo).Select(v => v.PlacaVeiculo).FirstOrDefault()
+            })
+            .FirstAsync();
+
+            var pedidos = await ObterPedidosParaWms([idcAgendamento]);
+            return new ConfirmaAgendamentoYmsDTO(agendamento.CodigoSite, agendamento.Data, idcAgendamento,
+                agendamento.CodigoTransportadora, agendamento.PlacaVeiculo, pedidos.Select(p => p.Pedido).ToList());
+        }
+
+        /// <summary>Chave no WMS de cada ordem dos agendamentos. O proprietário fica no cadastro de transportadoras.</summary>
+        public async Task<List<PedidoWmsDoAgendamento>> ObterPedidosParaWms(List<long> idcsAgendamento)
+        {
+            return await _context.Ordens
+            .Where(o => o.IdcAgendamento != null && idcsAgendamento.Contains(o.IdcAgendamento.Value))
+            .Select(o => new PedidoWmsDoAgendamento(o.IdcAgendamento!.Value, new PedidoAgendamentoYmsDTO(
+                o.Numero,
+                _context.Transportadoras.Where(p => p.IdcTransportadora == o.IdcProprietario).Select(p => p.CodigoProprietario).FirstOrDefault(),
+                o.TipoOperacao)))
+            .ToListAsync();
+        }
+
         public async Task<IEnumerable<Rota>> ObterTodasRotasComFaixas(long idcTransportadora)
         {
             return await _context.Rotas
@@ -139,19 +170,28 @@ namespace SagaPlanner_API.Infrastructure.Repository
             await _context.SaveChangesAsync();
         }
 
-        public async Task<Site?> ObterSitePorCodigo(string codigo)
+        public async Task<Site?> ObterSitePorCodigo(string codigo, int idcEmpresa)
         {
-            return await _context.Sites.AsNoTracking().FirstOrDefaultAsync(s => s.CodigoSite == codigo);
+            return await _context.Sites.AsNoTracking()
+            .FirstOrDefaultAsync(s => s.CodigoSite == codigo && s.IdcEmpresa == idcEmpresa);
         }
 
-        public async Task<Transportadora?> ObterTransportadoraPorCodigo(string codigo)
+        /// <summary>Transportadora ou proprietário: os dois ficam no mesmo cadastro (SAG_CADPSS).</summary>
+        public async Task<Transportadora?> ObterPessoaPorCodigo(string codigo, int idcEmpresa)
         {
-            return await _context.Transportadoras.AsNoTracking().FirstOrDefaultAsync(t => t.CodigoProprietario == codigo);
+            return await _context.Transportadoras.AsNoTracking()
+            .FirstOrDefaultAsync(t => t.CodigoProprietario == codigo && t.IdcEmpresa == idcEmpresa);
         }
 
-        public async Task<Local?> ObterLocalPorCodigo(string codigo)
+        public async Task<Local?> ObterLocalPorCodigo(string codigo, long idcSite)
         {
-            return await _context.Locais.AsNoTracking().FirstOrDefaultAsync(l => l.CodigoLocal == codigo);
+            return await _context.Locais.AsNoTracking()
+            .FirstOrDefaultAsync(l => l.CodigoLocal == codigo && l.IdcSite == idcSite);
+        }
+
+        public async Task<bool> RotaExiste(int idcRota)
+        {
+            return await _context.Rotas.CountAsync(r => r.IdcRota == idcRota) > 0;
         }
 
         public record AgendamentoAssociacaoDTO(long IdcAgendamento, DateTime DataAgendamento);

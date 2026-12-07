@@ -26,7 +26,7 @@ public class AuthController : ControllerBase
         var user = await _authService.AuthenticateUserAsync(request.Email, request.Password);
 
         if (user == null)
-            return Unauthorized();
+            return Unauthorized(new { error = "Usuário ou senha inválidos." });
 
         // Gere o token
         var token = _authService.GenerateJwtToken(user.IdcUsuario, user.CodigoUsuario);

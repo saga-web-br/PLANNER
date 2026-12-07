@@ -3,6 +3,7 @@ using SagaPlanner_API.Application.DTOs.Agendamento.Requests;
 using SagaPlanner_API.Application.DTOs.Agendamento.Responses;
 using SagaPlanner_API.Application.DTOs.Agendamento.Shared;
 using SagaPlanner_API.Application.DTOs.Ordem.Responses;
+using SagaPlanner_API.Application.DTOs.Wms;
 using SagaPlanner_API.Application.Services;
 using SagaPlanner_API.Domain.Entities;
 using SagaPlanner_API.Domain.Exceptions;
@@ -27,6 +28,7 @@ namespace SagaPlanner_API.Application.Services
         private readonly RelatorioOrdensRepository _relatorioOrdensRepository;
         private readonly NotificacaoService _notificacaoService;
         private readonly PackageGatewayService _packageGatewayService;
+        private readonly WmsService _wmsService;
 
         public AgendamentoService(
             AgendamentoRepository agendamentoRepository,
@@ -36,7 +38,8 @@ namespace SagaPlanner_API.Application.Services
             IndicadoresDiariosRepository indicadoresDiariosRepository,
             RelatorioOrdensRepository relatorioOrdensRepository,
             NotificacaoService notificacaoService,
-            PackageGatewayService packageGatewayService
+            PackageGatewayService packageGatewayService,
+            WmsService wmsService
         )
         {
             _agendamentoRepository = agendamentoRepository;
@@ -47,6 +50,7 @@ namespace SagaPlanner_API.Application.Services
             _relatorioOrdensRepository = relatorioOrdensRepository;
             _notificacaoService = notificacaoService;
             _packageGatewayService = packageGatewayService;
+            _wmsService = wmsService;
         }
 
         public async Task<IEnumerable<AgendamentoResponse>> ObterAgendamentos(long idcSite, FiltroAgendamentoDTO filtro)
@@ -82,7 +86,7 @@ namespace SagaPlanner_API.Application.Services
             return await _ordemRepository.ObterDtosPorAgendamento(idcAgendamento);
         }
 
-        public async Task<long> CriarAgendamento(AgendamentoCreateDTO dto)
+        public async Task<(long IdcAgendamento, ResultadoWms Wms)> CriarAgendamento(AgendamentoCreateDTO dto)
         {
             if (!dto.IdcOrdens.Any())
             {
@@ -115,7 +119,7 @@ namespace SagaPlanner_API.Application.Services
 
             _notificacaoService.EnviarNotificacaoCriacaoAgendamento(idcAgendamento);
 
-            return idcAgendamento;
+            return (idcAgendamento, await _wmsService.AvisarAgendamento(idcAgendamento));
         }
 
         public async Task<Local> RegistrarChegada(long idcAgendamento)

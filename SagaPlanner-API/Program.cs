@@ -1,6 +1,7 @@
 using AspNetCore.JsonLocalization;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Localization;
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Internal;
 using Microsoft.Extensions.FileProviders;
@@ -75,7 +76,20 @@ builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
     });
 
 builder.Services.AddAuthorization();
-builder.Services.AddControllers();
+builder.Services.AddControllers().ConfigureApiBehaviorOptions(options =>
+{
+    // Mantém o corpo padrão do 400 e só acrescenta o campo "error".
+    var respostaPadrao = options.InvalidModelStateResponseFactory;
+    options.InvalidModelStateResponseFactory = context =>
+    {
+        var resposta = respostaPadrao(context);
+        if (resposta is ObjectResult { Value: ProblemDetails problema })
+        {
+            problema.Extensions["error"] = MensagemValidacao.Resumir(context.ModelState);
+        }
+        return resposta;
+    };
+});
 builder.Services.AddHttpContextAccessor();
 builder.Services.AddScoped<JsonLocalizationService>();
 builder.Services.AddSingleton<WhatsappService>();

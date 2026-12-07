@@ -1,4 +1,5 @@
 import { cn } from "cn";
+import { Button } from "@/components/ui/button";
 import {
   Dialog,
   DialogContent,
@@ -6,6 +7,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
+import { SituacaoAvisoWms } from "@/features/wms/api";
 import { formatarDataExtenso, formatarHora } from "../format";
 import { horaCheia } from "../hooks/useAgenda";
 import { ROTULO_TIPO_OPERACAO, type AgendamentoResponseDTO, type TipoOperacao } from "../types";
@@ -18,9 +20,18 @@ interface DialogAgendamentosDiaProps {
   agendamentos: AgendamentoResponseDTO[];
   /** Hora escolhida: os agendamentos dela ficam destacados. */
   hora: string | null;
+  onReenviarWms: (agendamento: AgendamentoResponseDTO) => void;
 }
 
-export function DialogAgendamentosDia({ aberto, onAberto, dia, tipo, agendamentos, hora }: DialogAgendamentosDiaProps) {
+export function DialogAgendamentosDia({
+  aberto,
+  onAberto,
+  dia,
+  tipo,
+  agendamentos,
+  hora,
+  onReenviarWms,
+}: DialogAgendamentosDiaProps) {
   const horaSelecionada = hora ? `${hora.slice(0, 2)}:00` : null;
   const tipoRotulo = ROTULO_TIPO_OPERACAO[tipo].toLowerCase();
 
@@ -55,6 +66,17 @@ export function DialogAgendamentosDia({ aberto, onAberto, dia, tipo, agendamento
                       .join(" · ") || "Sem detalhes"}
                   </span>
                 </span>
+                {a.situacaoWms === SituacaoAvisoWms.Avisado && (
+                  <span className="tw:shrink-0 tw:text-xs tw:text-success">WMS avisado</span>
+                )}
+                {a.situacaoWms === SituacaoAvisoWms.Pendente && (
+                  <span className="tw:flex tw:shrink-0 tw:items-center tw:gap-2">
+                    <span className="tw:text-xs tw:text-warning">WMS não avisado</span>
+                    <Button variant="outline" size="sm" onClick={() => onReenviarWms(a)}>
+                      Reenviar
+                    </Button>
+                  </span>
+                )}
               </li>
             ))}
           </ul>

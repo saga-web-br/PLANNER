@@ -4,6 +4,7 @@ using SagaPlanner_API.Application.DTOs.Agendamento.Shared;
 using SagaPlanner_API.Application.DTOs.Local;
 using SagaPlanner_API.Application.DTOs.Ordem.Shared;
 using SagaPlanner_API.Application.DTOs.Veiculo.Responses;
+using SagaPlanner_API.Application.DTOs.Wms;
 using SagaPlanner_API.Application.Services;
 using SagaPlanner_API.Domain.Entities;
 using SagaPlanner_API.Domain.Exceptions;
@@ -179,6 +180,28 @@ namespace SagaPlanner_API.Infrastructure.Repository
             await _context.Agendamentos
                 .Where(a => a.IdcAgendamento == idcAgendamento)
                 .ExecuteUpdateAsync(a => a.SetProperty(x => x.SituacaoAgendamento, (int)SituacaoAgendamento.Cancelado));
+        }
+
+        public async Task AtualizarSituacaoWms(long idcAgendamento, SituacaoAvisoWms situacao)
+        {
+            await _context.Agendamentos
+                .Where(a => a.IdcAgendamento == idcAgendamento)
+                .ExecuteUpdateAsync(a => a.SetProperty(x => x.SituacaoWms, (int)situacao));
+        }
+
+        /// <summary>
+        /// Agendamentos em atendimento numa doca do site, com o local de cada um.
+        /// Doca é o local de entrada ou saída, como na tela de pátio. Locais internos (serviços) e de espera ficam de fora.
+        /// </summary>
+        public async Task<Dictionary<long, long>> ObterEmAtendimentoNasDocas(long idcSite)
+        {
+            return await _context.Agendamentos
+                .Where(a => a.IdcSite == idcSite
+                    && a.SituacaoAgendamento == (int)SituacaoAgendamento.EmAtendimento
+                    && _context.Locais.Any(l => l.IdcLocal == a.IdcLocal
+                        && _context.TiposLocais.Any(t => t.IdcTipoLocal == l.IdcTipoLocal
+                            && (t.IdcTipoOperacao == (int)LocaisTipoOperacaoEnum.Entrada || t.IdcTipoOperacao == (int)LocaisTipoOperacaoEnum.Saida))))
+                .ToDictionaryAsync(a => a.IdcAgendamento, a => a.IdcLocal!.Value);
         }
 
         public async Task<Local> AgendamentoChegada(long idcAgendamento)
@@ -649,6 +672,7 @@ namespace SagaPlanner_API.Infrastructure.Repository
                 IdcTipoPedido = a.IdcTipoPedido,
                 IdcLocal = a.IdcLocal,
                 IdcFluxoOperacao = a.IdcFluxoOperacao,
+                SituacaoWms = a.SituacaoWms,
                 Motorista = includeMotorista ? a.Motorista : null,
                 Veiculo = includeVeiculo && a.Veiculo != null ? new VeiculoResponseDTO
                 {

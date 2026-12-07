@@ -119,6 +119,25 @@ namespace SagaPlanner_API.Infrastructure.Repository
             return await _context.Sites.Where(site => site.IdcSite == idcSite).AsNoTracking().FirstOrDefaultAsync();
         }
 
+        public async Task<Site?> ObterPorAgendamento(long idcAgendamento)
+        {
+            return await _context.Agendamentos
+                .Where(a => a.IdcAgendamento == idcAgendamento)
+                .Join(_context.Sites, a => a.IdcSite, s => (long)s.IdcSite, (a, s) => s)
+                .AsNoTracking()
+                .FirstOrDefaultAsync();
+        }
+
+        public async Task SalvarConectorWms(int idcSite, string? url, string? usuario, string? senhaCifrada)
+        {
+            await _context.Sites
+                .Where(s => s.IdcSite == idcSite)
+                .ExecuteUpdateAsync(s => s
+                    .SetProperty(x => x.UrlWms, url)
+                    .SetProperty(x => x.UsuarioWms, usuario)
+                    .SetProperty(x => x.SenhaWms, senhaCifrada));
+        }
+
 
 
         public async Task<SiteResponseDTO?> BuscarPorId(int idcSite)
@@ -205,7 +224,8 @@ namespace SagaPlanner_API.Infrastructure.Repository
                 QuantidadeAtualVeiculoDescarga = agendamentoStats?.QuantidadeAtualVeiculoDescarga ?? 0,
                 CapacidadeCarga = site.CapacidadeCarga,
                 CapacidadeDescarga = site.CapacidadeDescarga,
-                CapacidadeAgendamento = site.CapacidadeAgendamento
+                CapacidadeAgendamento = site.CapacidadeAgendamento,
+                TemConectorWms = !string.IsNullOrWhiteSpace(site.UrlWms)
             };
             return siteDTO;
         }

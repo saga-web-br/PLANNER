@@ -25,8 +25,12 @@ import { LogoCarregamento } from "../../../components/LogoCarregamento/LogoCarre
 import { Column, CustomTable } from "../../../components/Table/GenericTable";
 import EditIcon from "@mui/icons-material/Edit";
 import DeleteIcon from "@mui/icons-material/Delete";
+import HubIcon from "@mui/icons-material/Hub";
 import StyledPaper from "../../../components/StyledPaper";
 import { useTranslation } from "react-i18next";
+import { DialogConectorWms } from "@/features/wms/DialogConectorWms";
+import { lerSessao } from "@/features/agendamento/sessao";
+import { PerfilUsuario } from "@/features/agendamento/types";
 
 const SitesPage: React.FC = () => {
   const theme = useTheme();
@@ -40,6 +44,8 @@ const SitesPage: React.FC = () => {
   const [carregando, setCarregando] = useState(true);
   const [page, setPage] = useState(0);
   const siteID = localStorage.getItem("SITE_ID")
+  const [siteConector, setSiteConector] = useState<{ idcSite: number; nome: string } | null>(null);
+  const administrador = lerSessao().idTipoUsuario === PerfilUsuario.OperadorCD;
 
   const listarSites = async () => {
     setCarregando(true);
@@ -162,6 +168,16 @@ const SitesPage: React.FC = () => {
           <IconButton onClick={() => handleDeleteSite(row.idcSite)} color="error" size="small">
             <DeleteIcon fontSize="small" />
           </IconButton>
+          {administrador && (
+            <IconButton
+              onClick={() => setSiteConector({ idcSite: row.idcSite!, nome: row.nomeSite || row.codigoSite })}
+              size="small"
+              title={t("tela_sites.conector_wms")}
+              aria-label={t("tela_sites.conector_wms")}
+            >
+              <HubIcon fontSize="small" />
+            </IconButton>
+          )}
         </Box>
       )
     },
@@ -291,6 +307,8 @@ const SitesPage: React.FC = () => {
             />
           </DialogContent>
         </Dialog>
+
+        <DialogConectorWms site={siteConector} onFechar={() => setSiteConector(null)} />
       </Box>
     </Box>
   );

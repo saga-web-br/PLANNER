@@ -60,6 +60,11 @@ namespace SagaPlanner_API.Infrastructure.DependencyInjection
 
             services.AddScoped<PackageGatewayService>();
 
+            services.AddScoped<WmsService>();
+            services.AddHttpClient(nameof(WmsService))
+                .ConfigurePrimaryHttpMessageHandler(() => new SocketsHttpHandler { ConnectTimeout = WmsService.TempoConexao });
+            services.AddSingleton<CifraCredencial>();
+
             // LocalServico handlers and service
             services.AddScoped<PesagemAtendimentoHandler>();
             services.AddScoped<ChecklistAtendimentoHandler>();

@@ -6,6 +6,7 @@ using SagaPlanner_API.Domain.Exceptions;
 using SagaPlanner_API.Infrastructure.Data;
 using System.ComponentModel.DataAnnotations.Schema;
 using System.Linq.Dynamic.Core;
+using System.Security.Claims;
 using MyPagedResult = SagaPlanner_API.Application.DTOs.Paginacao.PagedResult<SagaPlanner_API.Application.DTOs.Usuario.Responses.UsuarioResponseDTO>;
 
 
@@ -13,6 +14,8 @@ namespace SagaPlanner_API.Infrastructure.Repository
 {
     public class UsuarioRepository
     {
+        private const int SituacaoUsuarioAtivo = 1;
+
         private readonly AppDbContext _context;
         public UsuarioRepository(AppDbContext context)
         {
@@ -70,6 +73,15 @@ namespace SagaPlanner_API.Infrastructure.Repository
         public async Task<Usuario?> GetById(int id)
         {
             return await _context.Usuarios.FindAsync(id);
+        }
+
+        /// <summary>Usuário do token, lido do cadastro: mudança de empresa, tipo ou situação vale na hora. Nulo se não existir ou estiver inativo.</summary>
+        public async Task<Usuario?> ObterAtivo(ClaimsPrincipal principal)
+        {
+            if (!int.TryParse(principal.FindFirstValue(ClaimTypes.NameIdentifier), out var idcUsuario)) return null;
+
+            var usuario = await GetById(idcUsuario);
+            return usuario?.IdcSituacaoUsuario == SituacaoUsuarioAtivo ? usuario : null;
         }
 
         public async Task<Usuario?> GetByCodigo(string codigoUsuario)
