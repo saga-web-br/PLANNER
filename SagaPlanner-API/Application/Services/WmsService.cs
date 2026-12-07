@@ -2,6 +2,7 @@ using SagaPlanner_API.Application.DTOs.Wms;
 using SagaPlanner_API.Domain.Entities;
 using SagaPlanner_API.Domain.Exceptions;
 using SagaPlanner_API.Infrastructure.Repository;
+using System.Globalization;
 using System.Net;
 using System.Net.Http.Headers;
 using System.Text;
@@ -17,6 +18,9 @@ namespace SagaPlanner_API.Application.Services
         private const string RotaTeste = "api/integracao/TestaConexaoYms";
         private const string SenhaIlegivel = "A senha gravada do WMS não pode mais ser lida. Informe-a novamente.";
         private static readonly TimeSpan TempoLimite = TimeSpan.FromSeconds(30);
+
+        /// <summary>Máximo de agendamentos por consulta de situação aceito pelo WMS (os códigos vão na URL).</summary>
+        private const int LimiteConsultaWms = 200;
 
         /// <summary>O WMS responde com os nomes em PascalCase.</summary>
         private static readonly JsonSerializerOptions JsonWms = new(JsonSerializerDefaults.Web);
@@ -116,28 +120,44 @@ namespace SagaPlanner_API.Application.Services
                 if (string.IsNullOrWhiteSpace(site.UrlWms)) return new SituacaoDocasWms(SituacaoRespostaWms.NaoConfigurado, null, []);
 
                 var locais = await _agendamentoRepository.ObterEmAtendimentoNasDocas(site.IdcSite);
+
+                // Só vai ao WMS agendamento com ordem: sem ordem, o WMS não tem o que informar.
                 var pedidos = await _ordemRepository.ObterPedidosParaWms(locais.Keys.ToList());
-                if (pedidos.Count == 0) return new SituacaoDocasWms(SituacaoRespostaWms.Sucesso, null, []);
+                var idcsAgendamento = pedidos.Select(p => p.IdcAgendamento).Distinct().ToList();
+                if (idcsAgendamento.Count == 0) return new SituacaoDocasWms(SituacaoRespostaWms.Sucesso, null, []);
 
                 var acesso = AcessoGravado(site);
                 if (acesso == null) return new SituacaoDocasWms(SituacaoRespostaWms.CredencialRecusada, SenhaIlegivel, []);
 
-                var consulta = new ConsultaSituacaoPedidoYmsDTO(site.CodigoSite, pedidos.Select(p => p.Pedido).ToList());
-                var (resultado, corpo) = await Chamar(acesso, HttpMethod.Post, RotaSituacao, consulta);
-                if (resultado.Situacao != SituacaoRespostaWms.Sucesso) return new SituacaoDocasWms(resultado.Situacao, resultado.Mensagem, []);
-
-                // O WMS devolve um item por pedido enviado, na mesma ordem.
-                var situacoes = JsonSerializer.Deserialize<List<SituacaoPedidoYmsDTO>>(corpo!, JsonWms);
-                if (situacoes?.Count != pedidos.Count)
+                // GET com os códigos na URL: o WMS aceita até LimiteConsultaWms por chamada.
+                var situacoes = new List<SituacaoAgendamentoYmsDTO>();
+                foreach (var grupo in idcsAgendamento.Chunk(LimiteConsultaWms))
                 {
-                    return new SituacaoDocasWms(SituacaoRespostaWms.Falha, "O WMS devolveu uma quantidade de pedidos diferente da enviada.", []);
+                    var rota = $"{RotaSituacao}?codigoSite={Uri.EscapeDataString(site.CodigoSite)}&agendamentos={string.Join(",", grupo)}";
+                    var (resultado, corpo) = await Chamar(acesso, HttpMethod.Get, rota);
+                    if (resultado.Situacao != SituacaoRespostaWms.Sucesso) return new SituacaoDocasWms(resultado.Situacao, resultado.Mensagem, []);
+
+                    situacoes.AddRange(JsonSerializer.Deserialize<List<SituacaoAgendamentoYmsDTO>>(corpo!, JsonWms) ?? []);
                 }
 
-                var agendamentos = pedidos
-                    .Zip(situacoes, (pedido, situacao) => (pedido.IdcAgendamento, Situacao: situacao))
-                    .GroupBy(x => x.IdcAgendamento, x => x.Situacao)
-                    .Select(g => new SituacaoAgendamentoWms(g.Key, locais[g.Key], g.All(s => s.Concluido), g.ToList()))
-                    .ToList();
+                // O WMS responde pelo código do agendamento (IdcAgendamento do Planner). Mais de uma linha para o mesmo código:
+                // só conta como concluído se todas estiverem concluídas.
+                var porCodigo = situacoes
+                    .GroupBy(s => s.IdAgendamento.Trim())
+                    .ToDictionary(g => g.Key, g => g.ToList());
+
+                var agendamentos = idcsAgendamento.Select(idc =>
+                {
+                    if (!porCodigo.TryGetValue(idc.ToString(CultureInfo.InvariantCulture), out var linhas))
+                    {
+                        return new SituacaoAgendamentoWms(idc, locais[idc], false, null, null, "O WMS não devolveu este agendamento.");
+                    }
+
+                    var situacao = linhas[0];
+                    return new SituacaoAgendamentoWms(idc, locais[idc], linhas.All(l => l.Concluido),
+                        situacao.SituacaoAgendamento, situacao.SituacaoExecucao, situacao.Mensagem);
+                }).ToList();
+
                 return new SituacaoDocasWms(SituacaoRespostaWms.Sucesso, null, agendamentos);
             }
             catch (Exception ex)

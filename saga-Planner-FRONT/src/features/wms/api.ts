@@ -53,22 +53,17 @@ export async function testarConector(idcSite: number, conector: ConectorWmsEntra
   return data;
 }
 
-export interface SituacaoPedidoWms {
-  numeroPedido: string;
-  /** Situação da ordem no WMS. Nula quando o pedido não foi encontrado: o motivo vem em `mensagem`. */
-  situacao: string | null;
-  /** Ordem fechada no WMS, com ou sem ocorrência. */
-  concluido: boolean;
-  numeroLote: number | null;
-  mensagem: string | null;
-}
-
 export interface SituacaoAgendamentoWms {
   idcAgendamento: number;
   idcLocal: number;
-  /** Todas as ordens do agendamento estão concluídas no WMS. */
+  /** Lote das ordens do agendamento finalizado no WMS. */
   concluido: boolean;
-  pedidos: SituacaoPedidoWms[];
+  /** Situação do agendamento na portaria do WMS. */
+  situacaoAgendamento: string | null;
+  /** Situação do lote das ordens no WMS. Nula sem ordem ligada ou sem lote. */
+  situacaoExecucao: string | null;
+  /** Preenchida quando o WMS não encontrou o agendamento. */
+  mensagem: string | null;
 }
 
 export interface SituacaoDocasWms extends ResultadoWms {

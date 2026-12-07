@@ -1163,8 +1163,14 @@ const GerenciamentoPatio: React.FC = () => {
           ? `WMS ${concluidosWms}/${wms.length} concluídos`
           : "WMS pendente";
     const detalheWms = wms
-      .flatMap((agendamento) => agendamento.pedidos)
-      .map((pedido) => `${pedido.numeroPedido}: ${pedido.situacao ?? pedido.mensagem}`)
+      .map((agendamento) => {
+        const situacao =
+          agendamento.mensagem ??
+          [agendamento.situacaoAgendamento, agendamento.situacaoExecucao]
+            .filter(Boolean)
+            .join(" · ");
+        return `Agendamento ${agendamento.idcAgendamento}: ${situacao}`;
+      })
       .join("\n");
 
     return (
