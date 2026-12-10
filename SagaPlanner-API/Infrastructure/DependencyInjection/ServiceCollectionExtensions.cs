@@ -71,6 +71,9 @@ namespace SagaPlanner_API.Infrastructure.DependencyInjection
             services.AddScoped<BoxAtendimentoHandler>();
             services.AddScoped<LocalServicoService>();
 
+            // calculo de carga (cubagem)
+            services.AddScoped<CargaService>();
+
             return services;
         }
     }
