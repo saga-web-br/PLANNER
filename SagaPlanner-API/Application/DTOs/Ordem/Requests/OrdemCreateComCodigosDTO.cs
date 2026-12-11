@@ -48,5 +48,36 @@ namespace SagaPlanner_API.Application.DTOs.Ordem.Requests
         public string? ListaCEP { get; set; }
 
         public int? IdcRota { get; set; }
+
+        // Mercadorias da ordem (SAG_MOVAGDORDSKU). Ausente (null) mantém as gravadas; lista, mesmo vazia, substitui todas.
+        public List<OrdemSkuCodigoDTO>? ListaSKUs { get; set; }
+    }
+
+    // Uma linha por mercadoria e embalagem, como o WMS manda: caixas fechadas (QtdEmbalagem = padrão)
+    // e a sobra em unidades (QtdEmbalagem = 1). Dimensões e peso de uma embalagem da linha.
+    public class OrdemSkuCodigoDTO
+    {
+        [Required(ErrorMessage = "Código da mercadoria é obrigatório.")]
+        [StringLength(40, ErrorMessage = "Código da mercadoria: máximo de 40 caracteres.")]
+        public string Codmer { get; set; } = null!;
+
+        [Required(ErrorMessage = "Descrição da mercadoria é obrigatória.")]
+        [StringLength(150, ErrorMessage = "Descrição da mercadoria: máximo de 150 caracteres.")]
+        public string DescricaoMercadoria { get; set; } = null!;
+
+        public int QtdEmbalagemPadrao { get; set; }
+
+        public int QtdEmbalagem { get; set; }
+
+        [Range(0, double.MaxValue, ErrorMessage = "Quantidade da mercadoria não pode ser negativa.")]
+        public decimal QtdEsq { get; set; }
+
+        public decimal Largura { get; set; }
+
+        public decimal Altura { get; set; }
+
+        public decimal Profundidade { get; set; }
+
+        public decimal Peso { get; set; }
     }
 }

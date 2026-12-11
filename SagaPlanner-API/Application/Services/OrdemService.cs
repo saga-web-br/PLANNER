@@ -204,6 +204,9 @@ namespace SagaPlanner_API.Application.Services
 
             var ordemExistente = await _ordemRepository.ObterPorNumeroInterno(site.IdcSite, dto.Numero);
 
+            // Ordem e mercadorias gravam juntas: falha nas mercadorias desfaz a ordem.
+            await using var transacao = await _ordemRepository.IniciarTransacao();
+
             if (ordemExistente != null)
             {
                 if (idcRotaEncontrada == null && dto.IdcRota.HasValue && !await _ordemRepository.RotaExiste(dto.IdcRota.Value))
@@ -225,6 +228,12 @@ namespace SagaPlanner_API.Application.Services
                 ordemExistente.IdcLocalPrevisto = localPrevisto?.IdcLocal;
 
                 await _ordemRepository.SalvarAlteracoes();
+                if (dto.ListaSKUs != null)
+                {
+                    await _ordemRepository.SubstituirSkusOrdem(ordemExistente.IdcOrdem, dto.ListaSKUs);
+                }
+                await transacao.CommitAsync();
+
                 return await ObterOrdemPorId(ordemExistente.IdcOrdem);
             }
             else
@@ -255,6 +264,12 @@ namespace SagaPlanner_API.Application.Services
                 };
 
                 var ordemCriada = await _ordemRepository.CriarOrdem(novaOrdem);
+                if (dto.ListaSKUs != null)
+                {
+                    await _ordemRepository.SubstituirSkusOrdem(ordemCriada.IdcOrdem, dto.ListaSKUs);
+                }
+                await transacao.CommitAsync();
+
                 return await ObterOrdemPorId(ordemCriada.IdcOrdem);
             }
         }

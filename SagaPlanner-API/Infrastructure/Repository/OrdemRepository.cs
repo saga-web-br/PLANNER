@@ -1,4 +1,6 @@
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Storage;
+using SagaPlanner_API.Application.DTOs.Ordem.Requests;
 using SagaPlanner_API.Application.DTOs.Ordem.Responses;
 using SagaPlanner_API.Application.DTOs.Ordem.Shared;
 using SagaPlanner_API.Application.DTOs.Paginacao;
@@ -162,6 +164,28 @@ namespace SagaPlanner_API.Infrastructure.Repository
         public async Task SalvarAlteracoes()
         {
             await _context.SaveChangesAsync();
+        }
+
+        public async Task<IDbContextTransaction> IniciarTransacao()
+        {
+            return await _context.Database.BeginTransactionAsync();
+        }
+
+        /// <summary>Apaga as mercadorias gravadas da ordem e grava as recebidas (roda na transação aberta, se houver).</summary>
+        public async Task SubstituirSkusOrdem(long idcOrdem, IEnumerable<OrdemSkuCodigoDTO> skus)
+        {
+            await _context.Database.ExecuteSqlInterpolatedAsync(
+                $"DELETE FROM SAG_MOVAGDORDSKU WHERE IDCORDCRG = {idcOrdem}");
+
+            foreach (var sku in skus)
+            {
+                await _context.Database.ExecuteSqlInterpolatedAsync($@"
+                    INSERT INTO SAG_MOVAGDORDSKU
+                        (IDCORDCRG, CODMER, DESMER, QTDEMBPAD, QTDEMB, QTDESQ, LARGURA, ALTURA, PROFUNDIDADE, PESO)
+                    VALUES
+                        ({idcOrdem}, {sku.Codmer}, {sku.DescricaoMercadoria}, {sku.QtdEmbalagemPadrao}, {sku.QtdEmbalagem},
+                         {sku.QtdEsq}, {sku.Largura}, {sku.Altura}, {sku.Profundidade}, {sku.Peso})");
+            }
         }
 
         public async Task DeletarOrdem(Ordem ordem)
