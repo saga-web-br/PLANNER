@@ -89,5 +89,9 @@ namespace SagaPlanner_API.Application.DTOs.Ordem.Requests
         public decimal ProfundidadeUnidade { get; set; }
 
         public decimal PesoUnidade { get; set; }
+
+        // QTDESQPAD do SKU padrão (caixa) no WMS (WMS_CADSKU)
+        [Range(0, double.MaxValue, ErrorMessage = "Quantidade padrão da caixa não pode ser negativa.")]
+        public decimal QtdEsqPadraoCaixa { get; set; }
     }
 }

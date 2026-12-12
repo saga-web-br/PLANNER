@@ -183,11 +183,13 @@ namespace SagaPlanner_API.Infrastructure.Repository
                     INSERT INTO SAG_MOVAGDORDSKU
                         (IDCORDCRG, CODMER, DESMER,
                          QTDEMB_CAX, QTDESQ_CAX, LARG_CAX, ALTURA_CAX, PROF_CAX, PESO_CAX,
-                         QTDESQ_UND, LARG_UND, ALTURA_UND, PROF_UND, PESO_UND)
+                         QTDESQ_UND, LARG_UND, ALTURA_UND, PROF_UND, PESO_UND,
+                         QTDESQPAD_CAX)
                     VALUES
                         ({idcOrdem}, {sku.Codmer}, {sku.DescricaoMercadoria},
                          {sku.QtdEmbalagemCaixa}, {sku.QtdEsqCaixa}, {sku.LarguraCaixa}, {sku.AlturaCaixa}, {sku.ProfundidadeCaixa}, {sku.PesoCaixa},
-                         {sku.QtdEsqUnidade}, {sku.LarguraUnidade}, {sku.AlturaUnidade}, {sku.ProfundidadeUnidade}, {sku.PesoUnidade})");
+                         {sku.QtdEsqUnidade}, {sku.LarguraUnidade}, {sku.AlturaUnidade}, {sku.ProfundidadeUnidade}, {sku.PesoUnidade},
+                         {sku.QtdEsqPadraoCaixa})");
             }
         }
 
