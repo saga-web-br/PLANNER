@@ -54,7 +54,7 @@ namespace SagaPlanner_API.Application.DTOs.Ordem.Requests
     }
 
     // Uma linha por mercadoria: caixas fechadas (QtdEmbalagemCaixa unidades em cada) e a sobra em unidades.
-    // Dimensões e peso de 1 caixa (campos *Caixa) e de 1 unidade (campos *Unidade); sem caixa fechada, os de caixa vêm zerados.
+    // Dimensões e peso de 1 caixa (campos *Caixa) e de 1 unidade (campos *Unidade); os de caixa vêm mesmo sem caixa fechada (QtdEsqCaixa = 0).
     public class OrdemSkuCodigoDTO
     {
         [Required(ErrorMessage = "Código da mercadoria é obrigatório.")]
