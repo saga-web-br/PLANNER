@@ -53,8 +53,8 @@ namespace SagaPlanner_API.Application.DTOs.Ordem.Requests
         public List<OrdemSkuCodigoDTO>? ListaSKUs { get; set; }
     }
 
-    // Uma linha por mercadoria e embalagem, como o WMS manda: caixas fechadas (QtdEmbalagem = padrão)
-    // e a sobra em unidades (QtdEmbalagem = 1). Dimensões e peso de uma embalagem da linha.
+    // Uma linha por mercadoria: caixas fechadas (QtdEmbalagemCaixa unidades em cada) e a sobra em unidades.
+    // Dimensões e peso de 1 caixa (campos *Caixa) e de 1 unidade (campos *Unidade); sem caixa fechada, os de caixa vêm zerados.
     public class OrdemSkuCodigoDTO
     {
         [Required(ErrorMessage = "Código da mercadoria é obrigatório.")]
@@ -65,19 +65,29 @@ namespace SagaPlanner_API.Application.DTOs.Ordem.Requests
         [StringLength(150, ErrorMessage = "Descrição da mercadoria: máximo de 150 caracteres.")]
         public string DescricaoMercadoria { get; set; } = null!;
 
-        public int QtdEmbalagemPadrao { get; set; }
+        [Range(0, int.MaxValue, ErrorMessage = "Unidades por caixa não pode ser negativo.")]
+        public int QtdEmbalagemCaixa { get; set; }
 
-        public int QtdEmbalagem { get; set; }
+        [Range(0, double.MaxValue, ErrorMessage = "Quantidade de caixas não pode ser negativa.")]
+        public decimal QtdEsqCaixa { get; set; }
 
-        [Range(0, double.MaxValue, ErrorMessage = "Quantidade da mercadoria não pode ser negativa.")]
-        public decimal QtdEsq { get; set; }
+        public decimal LarguraCaixa { get; set; }
 
-        public decimal Largura { get; set; }
+        public decimal AlturaCaixa { get; set; }
 
-        public decimal Altura { get; set; }
+        public decimal ProfundidadeCaixa { get; set; }
 
-        public decimal Profundidade { get; set; }
+        public decimal PesoCaixa { get; set; }
 
-        public decimal Peso { get; set; }
+        [Range(0, double.MaxValue, ErrorMessage = "Quantidade de unidades não pode ser negativa.")]
+        public decimal QtdEsqUnidade { get; set; }
+
+        public decimal LarguraUnidade { get; set; }
+
+        public decimal AlturaUnidade { get; set; }
+
+        public decimal ProfundidadeUnidade { get; set; }
+
+        public decimal PesoUnidade { get; set; }
     }
 }

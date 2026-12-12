@@ -181,10 +181,13 @@ namespace SagaPlanner_API.Infrastructure.Repository
             {
                 await _context.Database.ExecuteSqlInterpolatedAsync($@"
                     INSERT INTO SAG_MOVAGDORDSKU
-                        (IDCORDCRG, CODMER, DESMER, QTDEMBPAD, QTDEMB, QTDESQ, LARGURA, ALTURA, PROFUNDIDADE, PESO)
+                        (IDCORDCRG, CODMER, DESMER,
+                         QTDEMB_CAX, QTDESQ_CAX, LARG_CAX, ALTURA_CAX, PROF_CAX, PESO_CAX,
+                         QTDESQ_UND, LARG_UND, ALTURA_UND, PROF_UND, PESO_UND)
                     VALUES
-                        ({idcOrdem}, {sku.Codmer}, {sku.DescricaoMercadoria}, {sku.QtdEmbalagemPadrao}, {sku.QtdEmbalagem},
-                         {sku.QtdEsq}, {sku.Largura}, {sku.Altura}, {sku.Profundidade}, {sku.Peso})");
+                        ({idcOrdem}, {sku.Codmer}, {sku.DescricaoMercadoria},
+                         {sku.QtdEmbalagemCaixa}, {sku.QtdEsqCaixa}, {sku.LarguraCaixa}, {sku.AlturaCaixa}, {sku.ProfundidadeCaixa}, {sku.PesoCaixa},
+                         {sku.QtdEsqUnidade}, {sku.LarguraUnidade}, {sku.AlturaUnidade}, {sku.ProfundidadeUnidade}, {sku.PesoUnidade})");
             }
         }
 
