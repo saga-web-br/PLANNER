@@ -3,7 +3,7 @@ import { toast } from "react-toastify";
 import Navbar from "@/components/Navbar/Navbar";
 import { PageHeader } from "@/components/PageHeader";
 import { TooltipProvider } from "@/components/ui/tooltip";
-import type { AgendamentoCriado } from "@/features/agendamento/api";
+import { listarOrdensDoAgrupamento, type AgendamentoCriado } from "@/features/agendamento/api";
 import { BarraAgendamento } from "@/features/agendamento/components/BarraAgendamento";
 import { BarraFiltros } from "@/features/agendamento/components/BarraFiltros";
 import { BotaoPreencher } from "@/features/agendamento/components/BotaoPreencher";
@@ -47,7 +47,20 @@ export default function Agendamento2Page() {
     tipo,
     filtros: filtrosPedidos.filtros,
   });
-  const selecao = useSelecaoOrdens();
+  // Agrupamento vai inteiro: busca os pendentes dele em todas as páginas, ignorando os filtros da tela.
+  const buscarAgrupamento = useCallback(
+    async (numeroAgrupamento: string) =>
+      idcTransportadora === null
+        ? []
+        : listarOrdensDoAgrupamento({
+            idcSite: sessao.idcSite,
+            idcTransportadora,
+            tipoOperacao: tipo,
+            numeroAgrupamento,
+          }),
+    [sessao.idcSite, idcTransportadora, tipo],
+  );
+  const selecao = useSelecaoOrdens(buscarAgrupamento);
   const preenchimento = usePreenchimentoAutomatico({
     idcSite: sessao.idcSite,
     idcTransportadora,
@@ -166,7 +179,7 @@ export default function Agendamento2Page() {
                   onPorPagina={ordens.alterarPorPagina}
                   estaSelecionada={selecao.estaSelecionada}
                   onAlternar={selecao.alternar}
-                  onDefinirVarias={selecao.definirVarias}
+                  onDefinirVarias={selecao.definirVariasComAgrupamento}
                   onNovoPedido={() => setCadastro("pedido")}
                 filtros={
                   <BarraFiltros

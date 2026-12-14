@@ -347,6 +347,12 @@ namespace SagaPlanner_API.Infrastructure.Repository
                 query = query.Where(o => o.Numero == filtro.Numero);
             }
 
+            if (!string.IsNullOrWhiteSpace(filtro.NumeroAgrupamento))
+            {
+                string agrupamento = filtro.NumeroAgrupamento.Trim();
+                query = query.Where(o => o.NumeroAgrupamento == agrupamento);
+            }
+
             if (filtro.TipoOperacao.HasValue)
             {
                 query = query.Where(o => o.TipoOperacao == filtro.TipoOperacao.Value);

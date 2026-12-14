@@ -37,7 +37,7 @@ interface TabelaPedidosProps {
   filtros: ReactNode;
 }
 
-const COLUNAS = 9;
+const COLUNAS = 10;
 
 export function TabelaPedidos(p: TabelaPedidosProps) {
   const [termo, setTermo] = useState(p.busca);
@@ -127,6 +127,7 @@ export function TabelaPedidos(p: TabelaPedidosProps) {
                   />
                 </th>
                 <th className="tw:px-3 tw:py-2 tw:font-medium">Número</th>
+                <th className="tw:px-3 tw:py-2 tw:font-medium" title="Pedidos do mesmo agrupamento são marcados juntos">Agrup.</th>
                 <th className="tw:px-3 tw:py-2 tw:font-medium">Rota</th>
                 <th className="tw:px-3 tw:py-2 tw:font-medium">Fluxo</th>
                 <th className="tw:px-3 tw:py-2 tw:font-medium">Data</th>
@@ -175,6 +176,9 @@ export function TabelaPedidos(p: TabelaPedidosProps) {
                         />
                       </td>
                       <td className="tw:px-3 tw:py-2.5 tw:font-semibold">{ordem.numero}</td>
+                      <td className="tw:px-3 tw:py-2.5 tw:text-muted-foreground">
+                        {ordem.numeroAgrupamento?.trim() || "—"}
+                      </td>
                       <td className="tw:px-3 tw:py-2.5">
                         {ordem.nomeRota ?? <Indefinido texto="Sem rota" />}
                       </td>

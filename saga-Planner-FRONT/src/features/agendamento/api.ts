@@ -103,6 +103,33 @@ export async function listarOrdensPendentes(
   };
 }
 
+/** Limite de pedidos de um agrupamento trazidos de uma vez (o agrupamento vai inteiro para a seleção). */
+const LIMITE_ORDENS_AGRUPAMENTO = 500;
+
+/**
+ * Pedidos pendentes de um agrupamento, em todas as páginas e sem os filtros da tela:
+ * o agrupamento vai inteiro. Só site, transportadora e tipo, que um agendamento exige iguais.
+ */
+export async function listarOrdensDoAgrupamento(filtro: {
+  idcSite: number;
+  idcTransportadora: number;
+  tipoOperacao: number;
+  numeroAgrupamento: string;
+}): Promise<Ordem[]> {
+  const response = await api.get<Ordem[]>("/Ordem/", {
+    params: {
+      idcSite: filtro.idcSite,
+      idcTransportadora: filtro.idcTransportadora,
+      tipoOperacao: filtro.tipoOperacao,
+      statusCode: STATUS_ORDEM_PENDENTE,
+      numeroAgrupamento: filtro.numeroAgrupamento,
+      pagina: 1,
+      quantidade: LIMITE_ORDENS_AGRUPAMENTO,
+    },
+  });
+  return Array.isArray(response.data) ? response.data : [];
+}
+
 export type PrioridadePreenchimento = "antigas" | "peso" | "valor" | "tabela";
 
 export interface PreenchimentoOrdens {
