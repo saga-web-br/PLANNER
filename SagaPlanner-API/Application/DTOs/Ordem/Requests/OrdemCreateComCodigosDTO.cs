@@ -49,6 +49,38 @@ namespace SagaPlanner_API.Application.DTOs.Ordem.Requests
 
         public int? IdcRota { get; set; }
 
+        // Endereço de entrega/coleta. Ausente (null) mantém o gravado.
+        // IdcCidade é o IDCCID do SAG_CADCID do Planner. Sem ele, a cidade é procurada por NomeCidade + UF + Pais
+        // (nome ou sigla); não encontrada, a ordem grava sem cidade.
+        public int? IdcCidade { get; set; }
+
+        [StringLength(125, ErrorMessage = "Cidade: máximo de 125 caracteres.")]
+        public string? NomeCidade { get; set; }
+
+        [StringLength(80, ErrorMessage = "UF: máximo de 80 caracteres.")]
+        public string? UF { get; set; }
+
+        [StringLength(80, ErrorMessage = "País: máximo de 80 caracteres.")]
+        public string? Pais { get; set; }
+
+        [StringLength(150, ErrorMessage = "Endereço: máximo de 150 caracteres.")]
+        public string? Endereco { get; set; }
+
+        [StringLength(20, ErrorMessage = "Número/complemento: máximo de 20 caracteres.")]
+        public string? NumeroComplemento { get; set; }
+
+        [StringLength(80, ErrorMessage = "Bairro: máximo de 80 caracteres.")]
+        public string? Bairro { get; set; }
+
+        [StringLength(20, ErrorMessage = "CEP: máximo de 20 caracteres.")]
+        public string? CEP { get; set; }
+
+        [StringLength(100, ErrorMessage = "Latitude: máximo de 100 caracteres.")]
+        public string? Latitude { get; set; }
+
+        [StringLength(100, ErrorMessage = "Longitude: máximo de 100 caracteres.")]
+        public string? Longitude { get; set; }
+
         // Mercadorias da ordem (SAG_MOVAGDORDSKU). Ausente (null) mantém as gravadas; lista, mesmo vazia, substitui todas.
         public List<OrdemSkuCodigoDTO>? ListaSKUs { get; set; }
     }

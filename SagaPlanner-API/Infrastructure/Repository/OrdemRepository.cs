@@ -223,6 +223,33 @@ namespace SagaPlanner_API.Infrastructure.Repository
             return await _context.Rotas.CountAsync(r => r.IdcRota == idcRota) > 0;
         }
 
+        public async Task<bool> CidadeExiste(int idcCidade)
+        {
+            return await _context.Database
+                .SqlQuery<int>($"SELECT COUNT(*) AS \"Value\" FROM SAG_CADCID WHERE IDCCID = {idcCidade}")
+                .SingleAsync() > 0;
+        }
+
+        /// <summary>Cidade por nome + UF + país (nome ou sigla, sem diferenciar maiúscula). UF/país vazios não filtram.</summary>
+        public async Task<int?> ObterIdcCidadePorNome(string nomeCidade, string? uf, string? pais)
+        {
+            // No Oracle '' é NULL: UF/país ausentes viram "não filtrar".
+            string ufFiltro = uf?.Trim().ToUpper() ?? "";
+            string paisFiltro = pais?.Trim().ToUpper() ?? "";
+            string nome = nomeCidade.Trim().ToUpper();
+
+            return await _context.Database
+                .SqlQuery<int?>($@"
+                    SELECT MIN (CID.IDCCID) AS ""Value""
+                      FROM SAG_CADCID CID
+                           INNER JOIN SAG_CADUF UF ON UF.IDCUF = CID.IDCEST
+                           INNER JOIN SAG_CADPAIS PAI ON PAI.IDCPAIS = UF.IDCPAIS
+                     WHERE UPPER (TRIM (CID.NOMCID)) = {nome}
+                       AND ({ufFiltro} IS NULL OR UPPER (TRIM (UF.SGLUF)) = {ufFiltro} OR UPPER (TRIM (UF.NOMUF)) = {ufFiltro})
+                       AND ({paisFiltro} IS NULL OR UPPER (TRIM (PAI.SGLPAIS)) = {paisFiltro} OR UPPER (TRIM (PAI.NOMPAIS)) = {paisFiltro})")
+                .SingleAsync();
+        }
+
         public record AgendamentoAssociacaoDTO(long IdcAgendamento, DateTime DataAgendamento);
         public async Task AssociarOrdensAgendamento(List<long> idcOrdens, AgendamentoAssociacaoDTO agendamento)
         {

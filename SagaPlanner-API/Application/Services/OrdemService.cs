@@ -191,6 +191,17 @@ namespace SagaPlanner_API.Application.Services
                 }
             }
 
+            int? idcCidade = dto.IdcCidade;
+            if (idcCidade.HasValue && !await _ordemRepository.CidadeExiste(idcCidade.Value))
+            {
+                naoEncontrados.Add($"Cidade com ID '{dto.IdcCidade}' não encontrada no Planner.");
+            }
+            else if (!idcCidade.HasValue && !string.IsNullOrWhiteSpace(dto.NomeCidade))
+            {
+                // Cidade fora do cadastro do Planner não barra a ordem: grava sem cidade.
+                idcCidade = await _ordemRepository.ObterIdcCidadePorNome(dto.NomeCidade, dto.UF, dto.Pais);
+            }
+
             if (site == null || transportadora == null || naoEncontrados.Count > 0)
             {
                 throw new NotFoundException(string.Join(" ", naoEncontrados));
@@ -226,6 +237,13 @@ namespace SagaPlanner_API.Application.Services
                 ordemExistente.IdcTransportadora = transportadora.IdcTransportadora;
                 ordemExistente.IdcProprietario = idcProprietario ?? ordemExistente.IdcProprietario;
                 ordemExistente.IdcLocalPrevisto = localPrevisto?.IdcLocal;
+                ordemExistente.IdcCidade = idcCidade ?? ordemExistente.IdcCidade;
+                ordemExistente.Endereco = dto.Endereco ?? ordemExistente.Endereco;
+                ordemExistente.NumeroComplemento = dto.NumeroComplemento ?? ordemExistente.NumeroComplemento;
+                ordemExistente.Bairro = dto.Bairro ?? ordemExistente.Bairro;
+                ordemExistente.CEP = dto.CEP ?? ordemExistente.CEP;
+                ordemExistente.Latitude = dto.Latitude ?? ordemExistente.Latitude;
+                ordemExistente.Longitude = dto.Longitude ?? ordemExistente.Longitude;
 
                 await _ordemRepository.SalvarAlteracoes();
                 if (dto.ListaSKUs != null)
@@ -260,7 +278,14 @@ namespace SagaPlanner_API.Application.Services
                     IdcLoteWMS = 0,
                     ListaCEP = dto.ListaCEP,
                     IdcRota = idcRotaEncontrada,
-                    Status = (int)StatusOrdem.Pendente
+                    Status = (int)StatusOrdem.Pendente,
+                    IdcCidade = idcCidade,
+                    Endereco = dto.Endereco,
+                    NumeroComplemento = dto.NumeroComplemento,
+                    Bairro = dto.Bairro,
+                    CEP = dto.CEP,
+                    Latitude = dto.Latitude,
+                    Longitude = dto.Longitude
                 };
 
                 var ordemCriada = await _ordemRepository.CriarOrdem(novaOrdem);

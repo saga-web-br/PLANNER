@@ -68,6 +68,27 @@ namespace SagaPlanner_API.Domain.Entities
         [Column("IDCUSRCRI")]
         public int? IDCUsuarioCriacao { get; set; }
 
+        [Column("IDCCID")]
+        public int? IdcCidade { get; set; }
+
+        [Column("ENDERECO")]
+        public string? Endereco { get; set; }
+
+        [Column("NROCOMP")]
+        public string? NumeroComplemento { get; set; }
+
+        [Column("BAIRRO")]
+        public string? Bairro { get; set; }
+
+        [Column("CEP")]
+        public string? CEP { get; set; }
+
+        [Column("CRDLAT")]
+        public string? Latitude { get; set; }
+
+        [Column("CRDLON")]
+        public string? Longitude { get; set; }
+
         // Relacionados
 
         public Agendamento? Agendamento { get; set; }
