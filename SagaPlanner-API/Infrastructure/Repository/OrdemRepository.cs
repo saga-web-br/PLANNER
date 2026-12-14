@@ -1,5 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Storage;
+using Oracle.ManagedDataAccess.Client;
 using SagaPlanner_API.Application.DTOs.Ordem.Requests;
 using SagaPlanner_API.Application.DTOs.Ordem.Responses;
 using SagaPlanner_API.Application.DTOs.Ordem.Shared;
@@ -247,6 +248,50 @@ namespace SagaPlanner_API.Infrastructure.Repository
                                {nome}) AS ""Value""
                       FROM DUAL")
                 .SingleAsync();
+        }
+
+        /// <summary>
+        /// Cadastra a cidade na UF achada por GETIDC_PAIS -> GETIDC_UFE. UF não cadastrada: não cria nada (null).
+        /// SGLCID = IDCCID, como o SAG_CADLOC do WMS (o WMS não tem sigla de cidade); só números, não colide com nome na busca.
+        /// Usa a transação aberta no contexto. Falha do banco (nome maior que a coluna, índice) sobe como exceção.
+        /// </summary>
+        public async Task<int?> CadastrarCidade(string nomeCidade, string? uf, string? pais)
+        {
+            string nome = nomeCidade.Trim().ToUpper();
+            string ufNome = uf?.Trim() ?? "";
+            string paisNome = pais?.Trim() ?? "";
+
+            int? idcUf = await _context.Database
+                .SqlQuery<int?>($@"
+                    SELECT AGD_PROCAGD.GETIDC_UFE (AGD_PROCAGD.GETIDC_PAIS ({paisNome}), {ufNome}) AS ""Value""
+                      FROM DUAL")
+                .SingleAsync();
+
+            if (idcUf == null)
+            {
+                return null;
+            }
+
+            var pIdcCidade = new OracleParameter("pIdcCidade", OracleDbType.Int32, System.Data.ParameterDirection.Output);
+            await _context.Database.ExecuteSqlRawAsync(@"
+                DECLARE
+                    vIdcCidade   NUMBER;
+                BEGIN
+                    INSERT INTO SAG_CADCID (IDCEST, SGLCID, NOMCID)
+                         VALUES (:pIdcUf, '-', :pNome)
+                      RETURNING IDCCID INTO vIdcCidade;
+
+                    UPDATE SAG_CADCID
+                       SET SGLCID = SUBSTR (TO_CHAR (vIdcCidade), 1, 5)
+                     WHERE IDCCID = vIdcCidade;
+
+                    :pIdcCidade := vIdcCidade;
+                END;",
+                new OracleParameter("pIdcUf", idcUf.Value),
+                new OracleParameter("pNome", nome),
+                pIdcCidade);
+
+            return int.Parse(pIdcCidade.Value.ToString()!);
         }
 
         public record AgendamentoAssociacaoDTO(long IdcAgendamento, DateTime DataAgendamento);

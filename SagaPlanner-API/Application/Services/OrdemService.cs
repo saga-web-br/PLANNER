@@ -13,10 +13,12 @@ namespace SagaPlanner_API.Application.Services
     public class OrdemService
     {
         private readonly OrdemRepository _ordemRepository;
+        private readonly ILogger<OrdemService> _logger;
 
-        public OrdemService(OrdemRepository ordemRepository)
+        public OrdemService(OrdemRepository ordemRepository, ILogger<OrdemService> logger)
         {
             _ordemRepository = ordemRepository;
+            _logger = logger;
         }
 
         public async Task<PagedResult<OrdemResponseDTO>> ObterOrdens(long idcSite, FiltroOrdemDTO filtro)
@@ -218,6 +220,12 @@ namespace SagaPlanner_API.Application.Services
             // Ordem e mercadorias gravam juntas: falha nas mercadorias desfaz a ordem.
             await using var transacao = await _ordemRepository.IniciarTransacao();
 
+            // Cidade fora do cadastro: cadastra junto com a ordem (desfeita se a ordem falhar).
+            if (!idcCidade.HasValue && !string.IsNullOrWhiteSpace(dto.NomeCidade) && !string.IsNullOrWhiteSpace(dto.UF))
+            {
+                idcCidade = await CadastrarCidade(dto);
+            }
+
             if (ordemExistente != null)
             {
                 if (idcRotaEncontrada == null && dto.IdcRota.HasValue && !await _ordemRepository.RotaExiste(dto.IdcRota.Value))
@@ -418,6 +426,35 @@ namespace SagaPlanner_API.Application.Services
             }
 
             throw new BadRequestException("Não existe uma rota disponível/condizente com a lista de CEPs fornecida.");
+        }
+
+        /// <summary>
+        /// Cadastra a cidade da ordem que não está no SAG_CADCID. Não impede a ordem: se a UF não existir
+        /// ou o banco recusar (nome maior que a coluna, índice único), grava a ordem sem cidade e registra aviso.
+        /// </summary>
+        private async Task<int?> CadastrarCidade(OrdemRequestCodigoDTO dto)
+        {
+            try
+            {
+                int? idcCidade = await _ordemRepository.CadastrarCidade(dto.NomeCidade!, dto.UF, dto.Pais);
+                if (idcCidade == null)
+                {
+                    _logger.LogWarning("Ordem {Ordem}: cidade '{Cidade}' não cadastrada, UF '{UF}' / país '{Pais}' não encontrados no Planner.",
+                        dto.Numero, dto.NomeCidade, dto.UF, dto.Pais);
+                }
+                else
+                {
+                    _logger.LogInformation("Ordem {Ordem}: cidade '{Cidade}' / UF '{UF}' / país '{Pais}' cadastrada com IDCCID {IdcCidade}.",
+                        dto.Numero, dto.NomeCidade, dto.UF, dto.Pais, idcCidade);
+                }
+                return idcCidade;
+            }
+            catch (System.Data.Common.DbException ex)
+            {
+                _logger.LogWarning(ex, "Ordem {Ordem}: não foi possível cadastrar a cidade '{Cidade}' / UF '{UF}' / país '{Pais}'. Ordem gravada sem cidade.",
+                    dto.Numero, dto.NomeCidade, dto.UF, dto.Pais);
+                return null;
+            }
         }
     }
 }
